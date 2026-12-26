@@ -351,52 +351,40 @@ button.danger { background: linear-gradient(135deg, #be123c, #881337); border-co
 .choices.many:not(.compact-fan) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .hand.compact-fan > .card, .hand.compact-fan > .card-slot-empty, .choices.many.compact-fan > .card { margin-left: -34px; }
 }
-@media (max-width: 780px) { .arena { grid-template-columns: 1fr; } .vs { display: none; } }
-@media (max-width: 700px) {
-.actions, .controls, .shop-actions, .buttons, .topbar-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.actions button, .controls button, .shop-actions button, .buttons button { width: 100%; min-height: 44px; padding: 8px 10px; font-size: 13px; white-space: normal; }
-.hand, .cards, .card-grid, .deck-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.card { min-height: 0; width: 100%; padding: 10px; font-size: 13px; }
-.card .tag, .card .badge, .card-top, .shield-badge { font-size: 11px; white-space: nowrap; padding: 2px 6px; }
-}
 @media (max-width: 520px) {
-.hand:not(.compact-fan) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .choices.many:not(.compact-fan) { grid-template-columns: 1fr; }
 .hand.compact-fan > .card, .hand.compact-fan > .card-slot-empty, .choices.many.compact-fan > .card { margin-left: -42px; }
 }
 </style>
 <style id="mobileFitStyle">
 @media (max-width: 780px) {
-html, body { height: 100%; overflow: hidden; }
+html, body { height: 100%; overflow-y: auto; overflow-x: hidden; }
 .header-actions { display: inline-flex; align-items: center; gap: 6px; }
 .icon-btn { width: 34px; height: 34px; padding: 0; border-radius: 10px; }
 header.glass { padding: 6px 10px; gap: 6px; }
 .brand { font-size: 14px; }
 .stats .pill { padding: 3px 8px; font-size: 11px; }
+.arena { grid-template-columns: 1fr; padding: 6px 8px; gap: 6px; }
+.vs { display: none; }
+.fighter { padding: 7px 9px; }
+.avatar { width: 38px; height: 38px; }
+.avatar svg { width: 26px; height: 26px; }
+.enemy-mechanics { display: none; }
+.finisher-bar-wrap,
+.controls,
+.relic-strip,
+.log { padding: 5px 8px; }
 .controls .btn-row:first-child { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; width: 100%; }
+.controls .btn-row:first-child button { width: 100%; min-height: 40px; padding: 6px 8px; font-size: 12px; white-space: normal; }
 .controls .btn-row:last-child { display: none; }
 #finisherReadyNote { display: none; }
-body.mobile-fit-active .app {
-transform-origin: top center;
-width: 100vw !important;
-max-width: 100vw !important;
-padding: 6px 8px 10px !important;
-gap: 5px !important;
-}
-body.mobile-fit-active .arena { padding: 6px 8px !important; gap: 6px !important; }
-body.mobile-fit-active .fighter { padding: 7px 9px !important; }
-body.mobile-fit-active .avatar { width: 38px !important; height: 38px !important; }
-body.mobile-fit-active .avatar svg { width: 26px !important; height: 26px !important; }
-body.mobile-fit-active .enemy-mechanics { display: none; }
-body.mobile-fit-active .finisher-bar-wrap,
-body.mobile-fit-active .controls,
-body.mobile-fit-active .relic-strip,
-body.mobile-fit-active .log { padding: 5px 8px !important; }
-body.mobile-fit-active .hand-wrap { padding: 5px 6px !important; min-height: 0 !important; }
-body.mobile-fit-active .hand { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 6px !important; }
-body.mobile-fit-active .card,
-body.mobile-fit-active .card-slot-empty { min-height: 84px !important; padding: 7px 8px !important; }
-body.mobile-fit-active .card-desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.hand-wrap { padding: 5px 6px; min-height: 0; }
+.hand { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.card,
+.card-slot-empty { min-height: 84px; padding: 7px 8px; font-size: 12px; }
+.card .tag, .card .badge, .card-top, .shield-badge { font-size: 10.5px; white-space: nowrap; padding: 2px 6px; }
+.card-desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.app { width: 100vw; max-width: 100vw; padding: 6px 8px 14px; gap: 5px; }
 }
 </style>
 </head>
@@ -720,7 +708,7 @@ const settings = {
 
 let bestStreak = Number(localStorage.getItem(BEST_KEY) || 0);
 let game = null;
-let audioCtx = null, masterGain = null, noiseBuffer = null, reverbNode = null, reverbWet = null;
+let audioCtx = null, masterGain = null, noiseBuffer = null, reverbNode = null, reverbWet = null, userGestureUnlocked = false;
 let victoryTimer = null, comboAnimTimers = [], activeMenu = null, panelFilterQuery = '', skipHandAnim = false, handDealToken = 0, tooltipAnchor = null, lastPlayerBlock = 0;
 const floatQueues = { enemy: 0, player: 0 };
 
@@ -788,6 +776,7 @@ if (box) box.classList.toggle('muted', muted);
 if (slider) slider.disabled = muted;
 }
 function ensureAudio() {
+if (!userGestureUnlocked) return null;
 if (!settings.sound || settings.sfxMuted || (settings.volume ?? 100) <= 0) return null;
 if (!audioCtx) {
 const AC = window.AudioContext || window.webkitAudioContext;
@@ -819,8 +808,10 @@ return null;
 return audioCtx;
 }
 window.addEventListener('pointerdown', () => {
-ensureAudio();
-audioCtx?.resume?.().catch(() => {});
+userGestureUnlocked = true;
+if (audioCtx && audioCtx.state === 'suspended') {
+audioCtx.resume().catch(() => {});
+}
 }, { passive: true });
 function routeAudio(ctx, node, wet = 0) { node.connect(masterGain); if (wet > 0 && reverbNode) { const send = ctx.createGain(); send.gain.value = wet; node.connect(send); send.connect(reverbNode); } }
 
@@ -1806,40 +1797,6 @@ if (saved) {
 try { game = normalizeGameState(JSON.parse(saved)); } catch { game = null; }
 if (game) { render(); setLog('Wczytano zapisany run.'); } else openClassModal(false);
 } else openClassModal(false);
-</script>
-<script>
-(function initMobileViewportFit() {
-const app = document.getElementById('appRoot');
-if (!app) return;
-
-function fitToScreen() {
-const vv = window.visualViewport;
-const vh = vv ? vv.height : window.innerHeight;
-const vw = vv ? vv.width : window.innerWidth;
-const isMobile = vw <= 780;
-
-document.body.classList.toggle('mobile-fit-active', isMobile);
-if (!isMobile) {
-app.style.transform = '';
-app.style.marginBottom = '';
-return;
-}
-
-app.style.transform = 'scale(1)';
-const rect = app.getBoundingClientRect();
-const scale = Math.min(1, (vh - 8) / Math.max(1, rect.height));
-
-app.style.transform = `scale(${scale.toFixed(4)})`;
-app.style.marginBottom = `${Math.round((rect.height * scale) - rect.height)}px`;
-}
-
-const ro = new ResizeObserver(fitToScreen);
-ro.observe(app);
-window.addEventListener('resize', fitToScreen, { passive: true });
-window.visualViewport?.addEventListener('resize', fitToScreen, { passive: true });
-document.addEventListener('DOMContentLoaded', fitToScreen);
-fitToScreen();
-})();
 </script>
 </body>
 </html>
