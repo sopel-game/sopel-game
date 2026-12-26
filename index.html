@@ -437,6 +437,30 @@
       .choices.many:not(.compact-fan) { grid-template-columns: 1fr; }
       .hand.compact-fan > .card, .hand.compact-fan > .card-slot-empty, .choices.many.compact-fan > .card { margin-left: -42px; }
     }
+    }
+
+    .ending-wow {
+      text-align: center;
+      padding: 18px 12px;
+      animation: bannerPop 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .ending-wow-title {
+      font-size: clamp(28px, 5vw, 46px);
+      font-weight: 950;
+      letter-spacing: 2px;
+      background: linear-gradient(90deg, #fff, #67e8f9, #fde047, #f472b6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 28px rgba(103, 232, 249, 0.45);
+    }
+    .ending-wow-sub {
+      margin-top: 14px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: clamp(15px, 2.4vw, 22px);
+      font-weight: 700;
+      color: #fef08a;
+      text-shadow: 0 0 18px rgba(250, 204, 21, 0.65);
+    }
   </style>
 </head>
 <body>
@@ -557,7 +581,7 @@
       <div class="btn-row">
         <button class="primary" id="endTurnBtn" onclick="requestEndTurn()"><span class="btn-ico" id="icoEndTurn"></span>Zakończ turę</button>
         <button onclick="rerollHand()"><span class="btn-ico" id="icoReroll"></span>Przerzuć rękę (1 EN)</button>
-        <button onclick="buyShopPack()"><span class="btn-ico" id="icoPack"></span>Sklep: Pakiet (15 złota)</button>
+        <button onclick="buyShopPack()"><span class="btn-ico" id="icoPack"></span>Sklep: Pakiet (10 złota)</button>
         <button onclick="buyHeal()"><span class="btn-ico" id="icoPotion"></span>Sklep: Mikstura +18 HP / +8 Max (12 złota)</button>
         <button onclick="openSettings()"><span class="btn-ico" id="icoSettings"></span>Opcje</button>
       </div>
@@ -673,6 +697,7 @@
       'Książę Burz XX': `<svg viewBox="0 0 54 54" fill="none"><circle cx="27" cy="27" r="19" fill="#0369a1" fill-opacity="0.45" stroke="#e0f2fe" stroke-width="3"/><path d="M31 9L16 29h10l-3 16 15-21H28l3-15z" fill="#fef08a" stroke="#fff" stroke-width="2"/></svg>`,
       'Inkwizytor Popiołu XXX': `<svg viewBox="0 0 54 54" fill="none"><rect x="11" y="9" width="32" height="36" rx="8" fill="#be123c" fill-opacity="0.48" stroke="#ffe4e6" stroke-width="3"/><path d="M27 14v26M17 23h20" stroke="#fff" stroke-width="3"/></svg>`,
       'Tytan Otchłani XL': `<svg viewBox="0 0 54 54" fill="none"><path d="M8 17l19-10 19 10-5 24-14 8-14-8-5-24z" fill="#7e22ce" fill-opacity="0.5" stroke="#f3e8ff" stroke-width="3"/><circle cx="27" cy="27" r="6.5" fill="#fb7185"/></svg>`,
+      'Cień Suwerena Splotu L.': `<svg viewBox="0 0 54 54" fill="none"><polygon points="27,5 45,16 40,42 27,49 14,42 9,16" fill="#581c87" fill-opacity="0.6" stroke="#f0abfc" stroke-width="3"/><circle cx="27" cy="27" r="7" fill="#fef08a" fill-opacity="0.75"/><path d="M18 27h18M27 18v18" stroke="#fff" stroke-width="2"/></svg>`,
       'Suweren Splotu L': `<svg viewBox="0 0 54 54" fill="none"><circle cx="27" cy="27" r="20" fill="#b45309" fill-opacity="0.45" stroke="#fef08a" stroke-width="3.2"/><polygon points="27,9 32,21 45,21 34,29 38,42 27,34 16,42 20,29 9,21 22,21" fill="#fb923c" fill-opacity="0.75" stroke="#fff" stroke-width="1.5"/></svg>`
     };
 
@@ -735,7 +760,7 @@
       { name: 'Strażnik Wieży XI', role: 'WIEŻA · Tarcza + Reakcja', pattern: 'blokada', keepsShield: true, desc: 'Boss Wieży: utrzymuje tarczę i blokuje kartę.' },
       { name: 'Książę Burz XX', role: 'WIEŻA · Klątwa + Pioruny', pattern: 'klatwa', keepsShield: true, desc: 'Boss Wieży: ciężka tarcza i klątwa.' },
       { name: 'Inkwizytor Popiołu XXX', role: 'WIEŻA · Pancerz + Kara', pattern: 'blokada', keepsShield: true, desc: 'Boss Wieży: łączy blokadę karty z karą za 3+ karty.' },
-      { name: 'Tytan Otchłani XL', role: 'WIEŻA · Klątwa + Furia', pattern: 'klatwa', keepsShield: true, desc: 'Boss Wieży: potężny pancerz i eskalacja.' },
+      { name: 'Cień Suwerena Splotu L.', role: 'WIEŻA · Klątwa + Furia', pattern: 'klatwa', keepsShield: true, desc: 'Boss Wieży: potężny pancerz i eskalacja.' },
       { name: 'Suweren Splotu L', role: 'FINAŁ WIEŻY · Mistrz Splotu', pattern: 'klatwa', keepsShield: true, desc: 'Ostatni boss 50. poziomu.' }
     ];
 
@@ -1349,23 +1374,26 @@
       if (classId === 'straznik') base.push(CARD_POOL[6], CARD_POOL[7]);
       if (classId === 'alchemik') base.push(CARD_POOL[9], CARD_POOL[11]);
       return base.map(c => ({ ...c }));
-    }
+}
     function hasLegendaryCrown(relics = game?.relics) { return Array.isArray(relics) && relics.includes(LEGENDARY_RELIC.id); }
     function enemyStatsForLevel(level, pathBonus = 'normal', relics = game?.relics) {
-      const isTower = level >= 11;
+const isTower = level >= 11;
       const isBoss = level % 5 === 0 || (isTower && level % 10 === 0) || level === MAX_LEVEL;
-      const crownPenaltyHp = hasLegendaryCrown(relics) ? 1.15 : 1;
-      const crownPenaltyDmg = hasLegendaryCrown(relics) ? 1.12 : 1;
-      const mult = (settings.hard ? 1.32 : 1.08) * (pathBonus === 'elite' ? 1.18 : 1) * (isTower ? 1.2 : 1);
-      const softLevel = level <= 5 ? level : 5 + Math.pow(level - 5, 0.94);
+      const crownPenaltyHp = hasLegendaryCrown(relics) ? 1.22 : 1;
+      const crownPenaltyDmg = hasLegendaryCrown(relics) ? 1.18 : 1;
+      const mult = (settings.hard ? 1.65 : 1.32) * (pathBonus === 'elite' ? 1.28 : 1) * (isTower ? 1.42 : 1);
+      const softLevel = level <= 5 ? level : 5 + Math.pow(level - 5, 0.98);
       let src;
-      if (isTower && isBoss) src = TOWER_BOSSES[Math.min(TOWER_BOSSES.length - 1, Math.floor((level - 1) / 10))];
+      if (level === MAX_LEVEL) src = TOWER_BOSSES[TOWER_BOSSES.length - 1];
+      else if (level === 45) src = TOWER_BOSSES[3];
+      else if (level === 40) src = { ...TOWER_BOSSES[2], name: 'Tytan Otchłani XL' };
+      else if (isTower && isBoss) src = TOWER_BOSSES[Math.min(TOWER_BOSSES.length - 2, Math.floor((level - 1) / 10))];
       else if (isBoss) src = BOSSES[Math.floor(level / 5 - 1) % BOSSES.length];
       else src = ENEMIES[(level - 1) % ENEMIES.length];
-      const maxHp = Math.round((isBoss ? 86 + softLevel * 14.5 : 32 + softLevel * 7.2) * mult * crownPenaltyHp);
-      const dmg = Math.round((isBoss ? 15 + softLevel * 2.1 : 7 + softLevel * 1.65) * mult * crownPenaltyDmg);
+      const maxHp = Math.round((isBoss ? 120 + softLevel * 20 : 44 + softLevel * 9.8) * mult * crownPenaltyHp);
+      const dmg = Math.round((isBoss ? 22 + softLevel * 3.1 : 11 + softLevel * 2.35) * mult * crownPenaltyDmg);
       const pattern = isTower ? (level % 2 === 0 ? 'klatwa' : 'blokada') : src.pattern;
-      const shieldBase = isBoss ? 10 + Math.round(level * 0.9) : (isTower || src.keepsShield ? 6 + Math.round(level * 0.5) : 0);
+      const shieldBase = isBoss ? 16 + Math.round(level * 1.25) : (isTower || src.keepsShield ? 10 + Math.round(level * 0.75) : 0);
       return { name: src.name, role: src.role, desc: src.desc, keepsShield: Boolean(isBoss || isTower || src.keepsShield), isBoss, isTower, reactive: isBoss || isTower || src.name === 'Szept Otchłani', comboThreshold: isTower ? 3 : 4, pattern, hp: maxHp, maxHp, dmg, block: shieldBase, poison: 0, enraged: false };
     }
     function normalizeGameState(raw) {
@@ -1633,24 +1661,19 @@
       victoryTimer = setTimeout(() => { cin.classList.remove('active'); document.body.classList.remove('boss-cinematic-active'); cb(); }, 1850);
     }
     function showEndingScreen() {
-      game.completed50 = true; persistGame();
-      openRewardChoices('Dziękuję za ukończenie Sopel Game!', `Rekord serii: ${bestStreak}.`, [], 'Zagraj od nowa', () => { closeModal('rewardModal'); openClassModal(true); });
-    }
-    function onVictory() {
-      if (document.getElementById('rewardModal').classList.contains('open')) return;
-      game.streak += 1;
-      const wasBoss = game.enemy.isBoss, defeatedName = game.enemy.name, bonusGold = wasBoss ? 30 : 14 + Math.min(game.level * 2, 24);
-      game.gold += bonusGold;
-      if (game.streak > bestStreak) { bestStreak = game.streak; localStorage.setItem(BEST_KEY, String(bestStreak)); }
-      persistGame(); render();
-      const afterDefeat = () => {
-        if (game.level >= MAX_LEVEL) { showEndingScreen(); return; }
-        const nextLevel = game.level + 1;
-        const choices = shuffle([...CARD_POOL]).slice(0, 6).map(c => ({ title: `+ ${c.name} (${c.cost} EN)`, desc: c.desc, onClick: () => { game.deck.push({ ...c }); maybeGrantRelicOrNext(nextLevel); } }));
-        openRewardChoices(`${defeatedName} pokonany! (+${bonusGold} złota)`, 'Wybierz kartę do talii:', choices, 'Pomiń kartę', () => maybeGrantRelicOrNext(nextLevel));
-      };
-      if (wasBoss) playBossDefeatSequence(defeatedName, afterDefeat); else { playHealSound(0.65); afterDefeat(); }
-    }
+     function showEndingScreen() {
+    game.completed50 = true; persistGame();
+    screenFlash(); triggerScreenShake(true);
+    spawnSkyLightning(innerWidth * 0.5, innerHeight * 0.35, '#fde047', 1.7, true, false);
+    openRewardChoices('WIELKI FINAŁ', '', [], 'Zagraj od nowa', () => { closeModal('rewardModal'); openClassModal(true); });
+    document.getElementById('modalDesc').innerHTML = `
+      <div class="ending-wow">
+        <div class="ending-wow-title">SUWEREN POKONANY!</div>
+        <div class="ending-wow-sub">To imponujące że dotrwałeś do tego momentu GRATULACJE POZDRO!!!</div>
+        <div style="margin-top:12px;color:#cbd5e1;">Rekord serii: <strong>${bestStreak}</strong></div>
+      </div>
+    `;
+  }
     function maybeGrantRelicOrNext(nextLevel) {
       if (nextLevel > 35 && !game.relics.includes(LEGENDARY_RELIC.id)) {
         openRewardChoices('LEGENDARNY ARTEFAKT', LEGENDARY_RELIC.desc, [{ title: `★ ${LEGENDARY_RELIC.name}`, tag: LEGENDARY_RELIC.badge, legendary: true, desc: LEGENDARY_RELIC.desc, onClick: () => { game.relics.push(LEGENDARY_RELIC.id); advanceToLevel(nextLevel); } }], 'Odrzuć', () => advanceToLevel(nextLevel));
@@ -1673,7 +1696,7 @@
       game.discard.push(...game.hand.filter(Boolean)); drawHand(4); persistGame(); render();
       setLog(`Poziom ${game.level}: ${game.enemy.name}${extraNote ? ' ' + extraNote : ''}`);
     }
-    function buyShopPack() { if (game.gold < 15) return setLog('Za mało złota (15).'); game.gold -= 15; game.maxHp += 5; game.hp = Math.min(game.maxHp, game.hp + 10); game.strength = Math.min(45, game.strength + 1); game.deck.push({ ...CARD_POOL[Math.floor(Math.random() * CARD_POOL.length)] }); playBuffSound(0.6); skipHandAnim = true; persistGame(); render(); }
+    function buyShopPack() { if (game.gold < 15) return setLog('Za mało złota (10).'); game.gold -= 10; game.maxHp += 5; game.hp = Math.min(game.maxHp, game.hp + 10); game.strength = Math.min(45, game.strength + 1); game.deck.push({ ...CARD_POOL[Math.floor(Math.random() * CARD_POOL.length)] }); playBuffSound(0.6); skipHandAnim = true; persistGame(); render(); }
     function buyHeal() { if (game.gold < 12) return setLog('Za mało złota (12).'); game.gold -= 12; game.maxHp += POTION_MAX_HP_BONUS; game.hp = Math.min(game.maxHp, game.hp + 18); game.curse = 0; game.playerPoison = 0; playHealSound(0.7); skipHandAnim = true; persistGame(); render(); }
     function openRewardChoices(title, desc, choices, actionLabel, onAction) {
       hideStatusTooltip(); setDropdown(null);
