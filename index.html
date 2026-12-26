@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpolygon points='12,2 21,9 12,22 3,9' fill='%2367e8f9' stroke='%23ffffff' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpolygon points='12,2 16,9 12,22 8,9' fill='%23e0f2fe' fill-opacity='0.65'/%3E%3C/svg%3E" />
 <title>Sopel Game</title>
 <style>
 :root {
@@ -380,32 +381,14 @@ transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ea
 .vol-slider { width: 128px; accent-color: #67e8f9; }
 .vol-val { min-width: 42px; text-align: right; font-size: 12.5px; font-weight: 850; color: #cffafe; }
 
-@keyframes skullPulse {
-0% { transform: scale(1); box-shadow: 0 0 12px rgba(244, 63, 94, 0.5); }
-100% { transform: scale(1.06); box-shadow: 0 0 22px rgba(251, 113, 133, 0.92); }
-}
-@keyframes screenShake {
-0%, 100% { transform: translate3d(0, 0, 0); }
-15% { transform: translate3d(-5px, 2px, 0); }
-35% { transform: translate3d(6px, -3px, 0); }
-55% { transform: translate3d(-4px, -2px, 0); }
-75% { transform: translate3d(4px, 2px, 0); }
-}
-@keyframes screenShakeHeavy {
-0%, 100% { transform: translate3d(0, 0, 0); }
-12% { transform: translate3d(-13px, 6px, 0); }
-26% { transform: translate3d(14px, -7px, 0); }
-44% { transform: translate3d(-11px, -5px, 0); }
-62% { transform: translate3d(9px, 5px, 0); }
-80% { transform: translate3d(-6px, 3px, 0); }
-}
-@keyframes avatarHitShake {
-0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-18% { transform: translate3d(-8px, -2px, 0) rotate(-6deg) scale(1.08); }
-38% { transform: translate3d(9px, 2px, 0) rotate(6deg) scale(1.1); }
-58% { transform: translate3d(-6px, 1px, 0) rotate(-4deg) scale(1.04); }
-78% { transform: translate3d(5px, -1px, 0) rotate(3deg) scale(1.02); }
-}
+.ending-wow { text-align: center; padding: 18px 12px; animation: bannerPop 0.65s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.ending-wow-title { font-size: clamp(28px, 5vw, 46px); font-weight: 950; letter-spacing: 2px; background: linear-gradient(90deg, #fff, #67e8f9, #fde047, #f472b6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: 0 0 28px rgba(103, 232, 249, 0.45); }
+.ending-wow-sub { margin-top: 14px; font-family: 'Courier New', Courier, monospace; font-size: clamp(15px, 2.4vw, 22px); font-weight: 700; color: #fef08a; text-shadow: 0 0 18px rgba(250, 204, 21, 0.65); }
+
+@keyframes skullPulse { 0% { transform: scale(1); box-shadow: 0 0 12px rgba(244, 63, 94, 0.5); } 100% { transform: scale(1.06); box-shadow: 0 0 22px rgba(251, 113, 133, 0.92); } }
+@keyframes screenShake { 0%, 100% { transform: translate3d(0, 0, 0); } 15% { transform: translate3d(-5px, 2px, 0); } 35% { transform: translate3d(6px, -3px, 0); } 55% { transform: translate3d(-4px, -2px, 0); } 75% { transform: translate3d(4px, 2px, 0); } }
+@keyframes screenShakeHeavy { 0%, 100% { transform: translate3d(0, 0, 0); } 12% { transform: translate3d(-13px, 6px, 0); } 26% { transform: translate3d(14px, -7px, 0); } 44% { transform: translate3d(-11px, -5px, 0); } 62% { transform: translate3d(9px, 5px, 0); } 80% { transform: translate3d(-6px, 3px, 0); } }
+@keyframes avatarHitShake { 0%, 100% { transform: translate3d(0, 0, 0) scale(1); } 18% { transform: translate3d(-8px, -2px, 0) rotate(-6deg) scale(1.08); } 38% { transform: translate3d(9px, 2px, 0) rotate(6deg) scale(1.1); } 58% { transform: translate3d(-6px, 1px, 0) rotate(-4deg) scale(1.04); } 78% { transform: translate3d(5px, -1px, 0) rotate(3deg) scale(1.02); } }
 @keyframes legendaryPulse { 0% { box-shadow: 0 0 14px rgba(250, 204, 21, 0.65), 0 0 24px rgba(192, 132, 252, 0.38); } 100% { box-shadow: 0 0 26px rgba(254, 240, 138, 1), 0 0 46px rgba(103, 232, 249, 0.72); } }
 @keyframes shieldRingPulse { 0%, 100% { opacity: 0.72; transform: scale(1); } 50% { opacity: 1; transform: scale(1.006); } }
 @keyframes shieldDeployBurst { 0% { opacity: 1; transform: scale(0.98); } 100% { opacity: 0; transform: scale(1.02); } }
@@ -421,10 +404,7 @@ transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ea
 @keyframes cardIn { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @keyframes cardCascadeIn { 0% { opacity: 0.35; transform: translate3d(0, 20px, 0) rotate(-2deg) scale(0.95); } 70% { opacity: 1; transform: translate3d(0, -3px, 0) rotate(0.3deg) scale(1.01); } 100% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg) scale(1); } }
 @keyframes floatUp { 0% { opacity: 0; transform: translate(-50%, 8px) scale(0.9); } 15% { opacity: 1; transform: translate(-50%, -14px) scale(1.15); } 78% { opacity: 1; transform: translate(-50%, -56px) scale(1); } 100% { opacity: 0; transform: translate(-50%, -94px) scale(0.95); } }
-@keyframes btnHoverFlash {
-0% { filter: brightness(1) saturate(1.1); box-shadow: 0 0 24px rgba(254, 240, 138, 0.9), 0 0 42px rgba(56, 189, 248, 0.75); }
-100% { filter: brightness(1.38) saturate(1.4); box-shadow: 0 0 44px #ffffff, 0 0 72px rgba(250, 204, 21, 1); }
-}
+@keyframes btnHoverFlash { 0% { filter: brightness(1) saturate(1.1); box-shadow: 0 0 24px rgba(254, 240, 138, 0.9), 0 0 42px rgba(56, 189, 248, 0.75); } 100% { filter: brightness(1.38) saturate(1.4); box-shadow: 0 0 44px #ffffff, 0 0 72px rgba(250, 204, 21, 1); } }
 
 @media (max-width: 900px) {
 .hand:not(.compact-fan) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -432,68 +412,43 @@ transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ea
 .hand.compact-fan > .card, .hand.compact-fan > .card-slot-empty, .choices.many.compact-fan > .card { margin-left: -34px; }
 }
 @media (max-width: 780px) { .arena { grid-template-columns: 1fr; } .vs { display: none; } }
+@media (max-width: 700px) {
+.actions, .controls, .shop-actions, .buttons, .topbar-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.actions button, .controls button, .shop-actions button, .buttons button { width: 100%; min-height: 44px; padding: 8px 10px; font-size: 13px; white-space: normal; }
+.hand, .cards, .card-grid, .deck-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.card { min-height: 0; width: 100%; padding: 10px; font-size: 13px; }
+.card .tag, .card .badge, .card-top, .shield-badge { font-size: 11px; white-space: nowrap; padding: 2px 6px; }
+}
 @media (max-width: 520px) {
-.hand:not(.compact-fan) { grid-template-columns: 1fr; }
+.hand:not(.compact-fan) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .choices.many:not(.compact-fan) { grid-template-columns: 1fr; }
 .hand.compact-fan > .card, .hand.compact-fan > .card-slot-empty, .choices.many.compact-fan > .card { margin-left: -42px; }
 }
-
-.ending-wow {
-text-align: center;
-padding: 18px 12px;
-animation: bannerPop 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+</style>
+<style id="mobileFitStyle">
+@media (max-width: 780px) {
+html, body { height: 100%; overflow: hidden; }
+body.mobile-fit-active .app {
+transform-origin: top center;
+width: 100vw !important;
+max-width: 100vw !important;
+padding: 8px 10px 14px !important;
+gap: 6px !important;
 }
-.ending-wow-title {
-font-size: clamp(28px, 5vw, 46px);
-font-weight: 950;
-letter-spacing: 2px;
-background: linear-gradient(90deg, #fff, #67e8f9, #fde047, #f472b6);
--webkit-background-clip: text;
--webkit-text-fill-color: transparent;
-text-shadow: 0 0 28px rgba(103, 232, 249, 0.45);
-}
-.ending-wow-sub {
-margin-top: 14px;
-font-family: 'Courier New', Courier, monospace;
-font-size: clamp(15px, 2.4vw, 22px);
-font-weight: 700;
-color: #fef08a;
-text-shadow: 0 0 18px rgba(250, 204, 21, 0.65);
-}
-
-@media (max-width: 700px) {
-.actions, .controls, .shop-actions, .buttons, .topbar-actions {
-display: grid;
-grid-template-columns: repeat(2, minmax(0, 1fr));
-gap: 8px;
-}
-
-.actions button, .controls button, .shop-actions button, .buttons button {
-width: 100%;
-min-height: 44px;
-padding: 8px 10px;
-font-size: 13px;
-white-space: normal;
-}
-
-.hand, .cards, .card-grid, .deck-grid {
-display: grid;
-grid-template-columns: repeat(2, minmax(0, 1fr));
-gap: 8px;
-}
-
-.card {
-min-height: 0;
-width: 100%;
-padding: 10px;
-font-size: 13px;
-}
-
-.card .tag, .card .badge, .card-top, .shield-badge {
-font-size: 11px;
-white-space: nowrap;
-padding: 2px 6px;
-}
+body.mobile-fit-active .arena { padding: 8px 10px !important; gap: 8px !important; }
+body.mobile-fit-active .fighter { padding: 8px 10px !important; }
+body.mobile-fit-active .avatar { width: 42px !important; height: 42px !important; }
+body.mobile-fit-active .avatar svg { width: 30px !important; height: 30px !important; }
+body.mobile-fit-active .enemy-mechanics { display: none; }
+body.mobile-fit-active .finisher-bar-wrap,
+body.mobile-fit-active .controls,
+body.mobile-fit-active .relic-strip,
+body.mobile-fit-active .log { padding: 6px 10px !important; }
+body.mobile-fit-active .hand-wrap { padding: 6px 8px !important; min-height: 0 !important; }
+body.mobile-fit-active .hand { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 6px !important; }
+body.mobile-fit-active .card,
+body.mobile-fit-active .card-slot-empty { min-height: 92px !important; padding: 8px !important; }
+body.mobile-fit-active .card-desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 }
 </style>
 </head>
@@ -683,8 +638,12 @@ padding: 2px 6px;
 <input type="checkbox" id="optFx" checked onchange="saveSettings()" />
 </div>
 <div class="setting-row">
-<span class="setting-label">Tryb trudny (mocniejsi wrogowie i bossowie)</span>
-<input type="checkbox" id="optHard" onchange="saveSettings()" />
+<span class="setting-label">Poziom trudności (HP i DMG przeciwników)</span>
+<div class="btn-row" role="group" aria-label="Poziom trudności">
+<button type="button" id="diffEasy" onclick="setDifficulty('easy')">Łatwy</button>
+<button type="button" id="diffNormal" onclick="setDifficulty('normal')">Normalny</button>
+<button type="button" id="diffHard" onclick="setDifficulty('hard')">Trudny</button>
+</div>
 </div>
 <button class="primary" onclick="closeModal('settingsModal')">Zamknij</button>
 </div>
@@ -789,7 +748,24 @@ const TOWER_BOSSES = [
 const SAVE_KEY = 'sopel_game_save_v10';
 const SETTINGS_KEY = 'sopel_game_settings_v10';
 const BEST_KEY = 'sopel_game_best_v10';
-const settings = { sound: true, sfxMuted: false, fx: true, hard: false, volume: 100, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') };
+
+const rawSettings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+const migratedDiff = ['easy', 'normal', 'hard'].includes(rawSettings.difficulty)
+  ? rawSettings.difficulty
+  : (rawSettings.hard ? 'hard' : 'normal');
+
+const settings = {
+  sound: true,
+  sfxMuted: false,
+  fx: true,
+  difficulty: migratedDiff,
+  hard: migratedDiff === 'hard',
+  volume: 100,
+  ...rawSettings,
+  difficulty: migratedDiff,
+  hard: migratedDiff === 'hard'
+};
+
 let bestStreak = Number(localStorage.getItem(BEST_KEY) || 0);
 let game = null;
 let audioCtx = null, masterGain = null, noiseBuffer = null, reverbNode = null, reverbWet = null;
@@ -1345,15 +1321,42 @@ fxCtx.restore();
 requestAnimationFrame(loopFx);
 })();
 
+function syncDifficultyUi() {
+const diff = settings.difficulty || 'normal';
+const map = { easy: 'diffEasy', normal: 'diffNormal', hard: 'diffHard' };
+Object.entries(map).forEach(([key, id]) => {
+const btn = document.getElementById(id);
+if (!btn) return;
+const active = key === diff;
+btn.classList.toggle('primary', active);
+btn.setAttribute('aria-pressed', String(active));
+});
+}
+function setDifficulty(diff) {
+if (!['easy', 'normal', 'hard'].includes(diff)) return;
+settings.difficulty = diff;
+settings.hard = diff === 'hard';
+localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+syncDifficultyUi();
+if (game?.enemy) {
+const ratio = game.enemy.maxHp > 0 ? game.enemy.hp / game.enemy.maxHp : 1;
+const refreshed = enemyStatsForLevel(game.level, 'normal', game.relics);
+game.enemy.maxHp = refreshed.maxHp;
+game.enemy.hp = Math.max(1, Math.min(refreshed.maxHp, Math.round(refreshed.maxHp * ratio)));
+game.enemy.dmg = refreshed.dmg;
+persistGame();
+render();
+}
+}
 function saveSettings() {
 settings.sound = document.getElementById('optSound').checked;
 settings.sfxMuted = document.getElementById('optSfx').checked;
 settings.fx = document.getElementById('optFx').checked;
-settings.hard = document.getElementById('optHard').checked;
+settings.hard = settings.difficulty === 'hard';
 settings.volume = Number(document.getElementById('optVolume').value);
 document.getElementById('optVolumeVal').textContent = `${settings.volume}%`;
 localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
-syncVolumeUiState(); applyAudioVolume();
+syncDifficultyUi(); syncVolumeUiState(); applyAudioVolume();
 }
 function openSettings() {
 hideStatusTooltip(); setDropdown(null);
@@ -1361,10 +1364,9 @@ const vol = settings.volume ?? 100;
 document.getElementById('optSound').checked = settings.sound;
 document.getElementById('optSfx').checked = Boolean(settings.sfxMuted);
 document.getElementById('optFx').checked = settings.fx;
-document.getElementById('optHard').checked = settings.hard;
 document.getElementById('optVolume').value = vol;
 document.getElementById('optVolumeVal').textContent = `${vol}%`;
-syncVolumeUiState();
+syncDifficultyUi(); syncVolumeUiState();
 document.getElementById('settingsModal').classList.add('open');
 }
 function closeModal(id) { hideStatusTooltip(); document.getElementById(id).classList.remove('open'); if (id === 'rewardModal') document.getElementById('modalExtraButtons').innerHTML = ''; }
@@ -1403,7 +1405,8 @@ const isTower = level >= 11;
 const isBoss = level % 5 === 0 || (isTower && level % 10 === 0) || level === MAX_LEVEL;
 const crownPenaltyHp = hasLegendaryCrown(relics) ? 1.22 : 1;
 const crownPenaltyDmg = hasLegendaryCrown(relics) ? 1.18 : 1;
-const mult = (settings.hard ? 1.65 : 1.32) * (pathBonus === 'elite' ? 1.28 : 1) * (isTower ? 1.42 : 1);
+const diffMult = settings.difficulty === 'easy' ? 0.95 : (settings.difficulty === 'hard' ? 1.65 : 1.32);
+const mult = diffMult * (pathBonus === 'elite' ? 1.28 : 1) * (isTower ? 1.42 : 1);
 const softLevel = level <= 5 ? level : 5 + Math.pow(level - 5, 0.98);
 let src;
 if (level === MAX_LEVEL) src = TOWER_BOSSES[TOWER_BOSSES.length - 1];
@@ -1609,33 +1612,17 @@ function predictEndTurnDeath() {
 const e = game?.enemy;
 if (!e) return { willDie: false, dmgTaken: 0, enemyDmg: 0, poisonDmg: 0 };
 const plagueMult = hasRelic('plague_vial') ? 1.5 : 1;
-
 const enemyPoisonDmg = (e.poison || 0) > 0 ? Math.round(e.poison * plagueMult) : 0;
-if (enemyPoisonDmg > 0 && e.hp - enemyPoisonDmg <= 0) {
-return { willDie: false, dmgTaken: 0, enemyDmg: 0, poisonDmg: 0 };
-}
-
+if (enemyPoisonDmg > 0 && e.hp - enemyPoisonDmg <= 0) return { willDie: false, dmgTaken: 0, enemyDmg: 0, poisonDmg: 0 };
 const penaltyDmg = (e.reactive && game.cardsPlayedThisTurn >= 3) ? 4 : 0;
 const enemyDmg = Math.max(0, (e.dmg || 0) + penaltyDmg - (game.block || 0));
 let simHp = game.hp - enemyDmg;
-
 let simPoison = game.playerPoison || 0;
-if (e.isTower && e.pattern === 'klatwa') {
-simPoison = Math.min(12, simPoison + 1);
-}
+if (e.isTower && e.pattern === 'klatwa') simPoison = Math.min(12, simPoison + 1);
 const poisonDmg = (simPoison > 0 && simHp > 0) ? Math.round(simPoison * plagueMult) : 0;
 simHp -= poisonDmg;
-
-if ((game.regen || 0) > 0 && simHp > 0) {
-simHp = Math.min(game.maxHp, simHp + game.regen);
-}
-
-return {
-willDie: simHp <= 0,
-dmgTaken: enemyDmg + poisonDmg,
-enemyDmg,
-poisonDmg
-};
+if ((game.regen || 0) > 0 && simHp > 0) simHp = Math.min(game.maxHp, simHp + game.regen);
+return { willDie: simHp <= 0, dmgTaken: enemyDmg + poisonDmg, enemyDmg, poisonDmg };
 }
 
 function requestEndTurn() {
@@ -1864,6 +1851,40 @@ if (saved) {
 try { game = normalizeGameState(JSON.parse(saved)); } catch { game = null; }
 if (game) { render(); setLog('Wczytano zapisany run.'); } else openClassModal(false);
 } else openClassModal(false);
+</script>
+<script>
+(function initMobileViewportFit() {
+const app = document.getElementById('appRoot');
+if (!app) return;
+
+function fitToScreen() {
+const vv = window.visualViewport;
+const vh = vv ? vv.height : window.innerHeight;
+const vw = vv ? vv.width : window.innerWidth;
+const isMobile = vw <= 780;
+
+document.body.classList.toggle('mobile-fit-active', isMobile);
+if (!isMobile) {
+app.style.transform = '';
+app.style.marginBottom = '';
+return;
+}
+
+app.style.transform = 'scale(1)';
+const rect = app.getBoundingClientRect();
+const scale = Math.min(1, (vh - 8) / Math.max(1, rect.height));
+
+app.style.transform = `scale(${scale.toFixed(4)})`;
+app.style.marginBottom = `${Math.round((rect.height * scale) - rect.height)}px`;
+}
+
+const ro = new ResizeObserver(fitToScreen);
+ro.observe(app);
+window.addEventListener('resize', fitToScreen, { passive: true });
+window.visualViewport?.addEventListener('resize', fitToScreen, { passive: true });
+document.addEventListener('DOMContentLoaded', fitToScreen);
+fitToScreen();
+})();
 </script>
 </body>
 </html>
