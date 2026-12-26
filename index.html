@@ -509,7 +509,7 @@ header.glass { padding: 6px 10px; gap: 6px; }
 <div class="btn-row">
 <button class="primary" id="endTurnBtn" onclick="requestEndTurn()"><span class="btn-ico" id="icoEndTurn"></span>Zakończ turę</button>
 <button onclick="rerollHand()"><span class="btn-ico" id="icoReroll"></span>Przerzuć rękę (1 EN)</button>
-<button onclick="buyShopPack()"><span class="btn-ico" id="icoPack"></span>Sklep: Pakiet (10 złota)</button>
+<button onclick="buyShopPack()" class="status-hover" data-tooltip="shop-pack" title="Pakiet: +5 Max HP, +10 HP, +1 Siły i losowa karta do talii"><span class="btn-ico" id="icoPack"></span>Sklep: Pakiet (10 zł · +5 Max HP, +10 HP, +1 Siły, karta)</button>
 <button onclick="buyHeal()"><span class="btn-ico" id="icoPotion"></span>Sklep: Mikstura +18 HP / +8 Max (12 złota)</button>
 <button onclick="openSettings()"><span class="btn-ico" id="icoSettings"></span>Opcje</button>
 </div>
@@ -965,6 +965,9 @@ if (r) html = `<div class="tt-head">${id === 'storm_relic' ? SVG_ICONS.bolt : SV
 }
 } else {
 switch (kind) {
+case 'shop-pack':
+html = `<div class="tt-head">${SVG_ICONS.pack}<div><div class="tt-sub">Sklep</div><div class="tt-title">Pakiet kart (10 złota)</div></div></div><div class="tt-desc">Daje <strong>+5 Max HP</strong>, leczy <strong>+10 HP</strong>, daje <strong>+1 Siły</strong> (max 45) i dodaje <strong>1 losową kartę</strong> do talii.</div>`;
+break;
 case 'lethal-turn': {
 isDanger = true;
 const pred = predictEndTurnDeath();
@@ -1350,7 +1353,7 @@ const isTower = level >= 11;
 const isBoss = level % 5 === 0 || (isTower && level % 10 === 0) || level === MAX_LEVEL;
 const crownPenaltyHp = hasLegendaryCrown(relics) ? 1.22 : 1;
 const crownPenaltyDmg = hasLegendaryCrown(relics) ? 1.18 : 1;
-const diffMult = settings.difficulty === 'easy' ? 0.95 : (settings.difficulty === 'hard' ? 1.65 : 1.32);
+const diffMult = settings.difficulty === 'easy' ? 0.85 : (settings.difficulty === 'hard' ? 1.55 : 1.15);
 const mult = diffMult * (pathBonus === 'elite' ? 1.28 : 1) * (isTower ? 1.42 : 1);
 const softLevel = level <= 5 ? level : 5 + Math.pow(level - 5, 0.98);
 let src;
@@ -1672,7 +1675,20 @@ game.enemy = enemyStatsForLevel(game.level, 'normal', game.relics);
 game.discard.push(...game.hand.filter(Boolean)); drawHand(4); persistGame(); render();
 setLog(`Poziom ${game.level}: ${game.enemy.name}${extraNote ? ' ' + extraNote : ''}`);
 }
-function buyShopPack() { if (game.gold < 10) return setLog('Za mało złota (10).'); game.gold -= 10; game.maxHp += 5; game.hp = Math.min(game.maxHp, game.hp + 10); game.strength = Math.min(45, game.strength + 1); game.deck.push({ ...CARD_POOL[Math.floor(Math.random() * CARD_POOL.length)] }); playBuffSound(0.6); skipHandAnim = true; persistGame(); render(); }
+function buyShopPack() {
+if (game.gold < 10) return setLog('Za mało złota (10).');
+game.gold -= 10;
+game.maxHp += 5;
+game.hp = Math.min(game.maxHp, game.hp + 10);
+game.strength = Math.min(45, game.strength + 1);
+const newCard = { ...CARD_POOL[Math.floor(Math.random() * CARD_POOL.length)] };
+game.deck.push(newCard);
+playBuffSound(0.6);
+skipHandAnim = true;
+persistGame();
+render();
+setLog(`Pakiet kupiony: +5 Max HP, +10 HP, +1 Siły oraz karta „${newCard.name}”.`);
+}
 function buyHeal() { if (game.gold < 12) return setLog('Za mało złota (12).'); game.gold -= 12; game.maxHp += POTION_MAX_HP_BONUS; game.hp = Math.min(game.maxHp, game.hp + 18); game.curse = 0; game.playerPoison = 0; playHealSound(0.7); skipHandAnim = true; persistGame(); render(); }
 function openRewardChoices(title, desc, choices, actionLabel, onAction) {
 hideStatusTooltip(); setDropdown(null);
