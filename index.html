@@ -343,7 +343,6 @@ button.danger { background: linear-gradient(135deg, #be123c, #881337); border-co
 @keyframes floatUp { 0% { opacity: 0; transform: translate(-50%, 8px) scale(0.9); } 15% { opacity: 1; transform: translate(-50%, -14px) scale(1.15); } 78% { opacity: 1; transform: translate(-50%, -56px) scale(1); } 100% { opacity: 0; transform: translate(-50%, -94px) scale(0.95); } }
 @keyframes btnHoverFlash { 0% { filter: brightness(1) saturate(1.1); box-shadow: 0 0 24px rgba(254, 240, 138, 0.9), 0 0 42px rgba(56, 189, 248, 0.75); } 100% { filter: brightness(1.38) saturate(1.4); box-shadow: 0 0 44px #ffffff, 0 0 72px rgba(250, 204, 21, 1); } }
 
-/* Desktop: przyciski w nagłówku ukryte, układ bez zmian */
 .header-actions { display: none; }
 
 @media (max-width: 900px) {
@@ -1565,7 +1564,7 @@ const enemyDmg = Math.max(0, (e.dmg || 0) + penaltyDmg - (game.block || 0));
 let simHp = game.hp - enemyDmg;
 let simPoison = game.playerPoison || 0;
 if (e.isTower && e.pattern === 'klatwa') simPoison = Math.min(12, simPoison + 1);
-const poisonDmg = (simPoison > 0 && simHp > 0) ? Math.round(simPoison * plagueMult) : 0;
+const poisonDmg = simPoison > 0 ? Math.round(simPoison * plagueMult) : 0;
 simHp -= poisonDmg;
 if ((game.regen || 0) > 0 && simHp > 0) simHp = Math.min(game.maxHp, simHp + game.regen);
 return { willDie: simHp <= 0, dmgTaken: enemyDmg + poisonDmg, enemyDmg, poisonDmg };
