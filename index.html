@@ -66,6 +66,19 @@ opacity: 0 !important;
 visibility: hidden !important;
 }
 
+body.enrage-lock-active #statusTooltip,
+body.enrage-lock-active #dropdownPanel,
+body.enrage-lock-active .floating-layer {
+display: none !important;
+opacity: 0 !important;
+visibility: hidden !important;
+}
+
+body.enrage-lock-active #appRoot {
+pointer-events: none;
+user-select: none;
+}
+
 body.dropdown-open #fxCanvas,
 body.dropdown-open .floating-layer,
 body.dropdown-open #statusTooltip {
@@ -138,19 +151,41 @@ mask-image: radial-gradient(circle at center, black 35%, transparent 92%);
 .boss-banner small { display: block; font-size: 12px; letter-spacing: 3.5px; text-transform: uppercase; color: #fef08a; font-weight: 800; margin-bottom: 8px; }
 .boss-banner h2 { font-size: clamp(26px, 5vw, 48px); font-weight: 950; letter-spacing: 1px; background: linear-gradient(90deg, #fff, #fde047, #fb923c); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
 
-.enrage-banner-overlay { position: fixed; inset: 0; z-index: 415; pointer-events: none; display: none; place-items: center; padding: 20px; background: radial-gradient(circle, rgba(220, 38, 38, 0.42), rgba(10, 4, 8, 0.78)); backdrop-filter: blur(5px); transition: opacity 0.28s ease, visibility 0.28s ease; }
-.enrage-banner-overlay.active { display: grid; animation: cinemaFade 2.15s ease forwards; }
+.enrage-banner-overlay { position: fixed; inset: 0; z-index: 430; pointer-events: none; display: none; place-items: center; padding: 20px; background: radial-gradient(circle, rgba(220, 38, 38, 0.42), rgba(10, 4, 8, 0.78)); backdrop-filter: blur(5px); transition: opacity 0.28s ease, visibility 0.28s ease; }
+.enrage-banner-overlay.active { display: grid; pointer-events: auto; animation: cinemaFade 2.15s ease forwards; }
 .enrage-banner-overlay.suppressed { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
 .enrage-banner-box { position: relative; text-align: center; padding: 30px 48px; border-radius: 28px; background: linear-gradient(155deg, rgba(69, 10, 10, 0.99), rgba(24, 6, 14, 0.99)); border: 2.5px solid #fda4af; box-shadow: 0 0 100px rgba(244, 63, 94, 0.98), 0 0 180px rgba(220, 38, 38, 0.78), inset 0 0 42px rgba(251, 113, 133, 0.38); animation: enrageBannerShimmer 0.52s ease-in-out infinite alternate, bannerPop 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
 .enrage-banner-overlay.boss-enrage .enrage-banner-box {
-border-color: #fde047;
-background: linear-gradient(155deg, rgba(120, 53, 15, 0.99), rgba(69, 10, 10, 0.99));
-box-shadow: 0 0 120px rgba(250, 204, 21, 0.95), 0 0 210px rgba(244, 63, 94, 0.85);
+border-color: #fda4af;
+background: linear-gradient(155deg, rgba(127, 29, 29, 0.99), rgba(24, 6, 14, 0.99));
+box-shadow: 0 0 120px rgba(244, 63, 94, 0.98), 0 0 210px rgba(220, 38, 38, 0.85);
+}
+.enrage-banner-overlay.boss-enrage .enrage-banner-box h2 {
+background: linear-gradient(90deg, #fff1f2, #fb7185, #ef4444, #fef08a, #fb7185);
+background-size: 220% auto;
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+animation: redShimmer 1.05s linear infinite;
+}
+.enrage-banner-overlay.mob-enrage {
+background: radial-gradient(circle, rgba(124, 58, 237, 0.34), rgba(14, 116, 144, 0.24), rgba(6, 10, 22, 0.82));
 }
 .enrage-banner-overlay.mob-enrage .enrage-banner-box {
-border-color: #f0abfc;
-background: linear-gradient(155deg, rgba(88, 28, 135, 0.99), rgba(30, 10, 45, 0.99));
-box-shadow: 0 0 100px rgba(217, 70, 239, 0.9), 0 0 170px rgba(244, 63, 94, 0.65);
+border-color: #67e8f9;
+background: linear-gradient(155deg, rgba(59, 7, 100, 0.99), rgba(15, 23, 42, 0.99) 55%, rgba(8, 47, 73, 0.99));
+box-shadow: 0 0 105px rgba(168, 85, 247, 0.88), 0 0 185px rgba(34, 211, 238, 0.65), inset 0 0 38px rgba(192, 132, 252, 0.32);
+animation: mobEnrageShimmer 0.7s ease-in-out infinite alternate, bannerPop 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.enrage-banner-overlay.mob-enrage .enrage-banner-box small {
+color: #cffafe;
+text-shadow: 0 0 16px rgba(34, 211, 238, 0.9);
+}
+.enrage-banner-overlay.mob-enrage .enrage-banner-box h2 {
+background: linear-gradient(90deg, #f3e8ff, #c084fc, #38bdf8, #67e8f9, #a855f7, #f3e8ff);
+background-size: 240% auto;
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+animation: violetCyanShimmer 1.35s linear infinite;
 }
 .enrage-banner-box small { display: block; font-size: 13px; letter-spacing: 3.5px; text-transform: uppercase; color: #fecdd3; font-weight: 950; margin-bottom: 8px; text-shadow: 0 0 18px rgba(244, 63, 94, 0.95); }
 .enrage-banner-box h2 { font-size: clamp(24px, 4.6vw, 48px); font-weight: 950; letter-spacing: 1px; background: linear-gradient(90deg, #fff1f2, #fb7185, #ef4444, #fef08a, #fb7185); background-size: 220% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: redShimmer 1.05s linear infinite; }
@@ -380,7 +415,9 @@ button.danger { background: linear-gradient(135deg, #be123c, #881337); border-co
 @keyframes bannerPop { from { transform: scale(0.75) translateY(16px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
 @keyframes swordSlam { 0% { opacity: 0; transform: translateY(-48px) rotate(-38deg) scale(1.35); } 65% { opacity: 1; transform: translateY(6px) rotate(6deg) scale(1.08); } 100% { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); } }
 @keyframes enrageBannerShimmer { 0% { transform: scale(1); box-shadow: 0 0 70px rgba(244, 63, 94, 0.8), 0 0 130px rgba(220, 38, 38, 0.45); } 100% { transform: scale(1.035); box-shadow: 0 0 115px rgba(251, 113, 133, 1), 0 0 190px rgba(239, 68, 68, 0.9); } }
+@keyframes mobEnrageShimmer { 0% { transform: scale(1); box-shadow: 0 0 75px rgba(168, 85, 247, 0.78), 0 0 135px rgba(34, 211, 238, 0.45); } 100% { transform: scale(1.03); box-shadow: 0 0 115px rgba(192, 132, 252, 0.95), 0 0 195px rgba(56, 189, 248, 0.85); } }
 @keyframes redShimmer { 0% { background-position: 0% center; } 100% { background-position: 220% center; } }
+@keyframes violetCyanShimmer { 0% { background-position: 0% center; } 100% { background-position: 240% center; } }
 @keyframes poisonAura { 0% { transform: scale(1); } 40% { transform: scale(1.025); } 100% { transform: scale(1); } }
 @keyframes curseAura { 0% { transform: scale(1); } 45% { transform: scale(1.03); } 100% { transform: scale(1); } }
 @keyframes goldAura { 0% { transform: scale(1); } 45% { transform: scale(1.02); } 100% { transform: scale(1); } }
@@ -786,6 +823,16 @@ document.getElementById('icoBest').innerHTML = SVG_ICONS.trophy;
 document.getElementById('icoGold').innerHTML = SVG_ICONS.gold;
 
 function isBossCinematicActive() { return document.body.classList.contains('boss-cinematic-active'); }
+function isEnrageLocked() { return document.body.classList.contains('enrage-lock-active'); }
+
+document.getElementById('enrageBannerOverlay').addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+}, true);
+document.getElementById('enrageBannerOverlay').addEventListener('click', (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+}, true);
 
 document.getElementById('hand').addEventListener('animationend', (e) => {
 const card = e.target.closest?.('.card.deal-in');
@@ -877,22 +924,20 @@ setTimeout(() => badge.remove(), 980);
 setTimeout(() => box.classList.remove('curse-glow'), 820);
 }
 
-function triggerGoldRelicGlow(targetId) {
-const box = document.getElementById(targetId);
-if (!box) return;
-box.classList.remove('gold-glow'); void box.offsetWidth; box.classList.add('gold-glow');
-const r = box.getBoundingClientRect();
-const cx = r.left + r.width * 0.5, cy = r.top + r.height * 0.5;
-spawnShockwave(cx, cy, '#fde047', 190, 5.5);
-spawnBurst(cx, cy, '#fef08a', 28, 1.1);
-setTimeout(() => box.classList.remove('gold-glow'), 780);
+function clearEnrageLock() {
+clearTimeout(enrageTimer);
+document.body.classList.remove('enrage-lock-active');
+const overlay = document.getElementById('enrageBannerOverlay');
+overlay.classList.remove('active', 'boss-enrage', 'mob-enrage', 'suppressed');
 }
 
 function showEnrageBanner(enemyName, isBoss = false) {
 const enemyBox = document.getElementById('enemyBox');
 const overlay = document.getElementById('enrageBannerOverlay');
-if (!settings.fx || isBossCinematicActive() || activeMenu || enemyDefeated) return;
+if (isBossCinematicActive() || activeMenu || enemyDefeated) return;
 if (!game?.enemy || game.enemy.hp <= 0 || enemyBox?.classList.contains('defeated')) return;
+hideStatusTooltip();
+setDropdown(null);
 overlay.classList.remove('suppressed');
 syncPersistentEnrageAura();
 overlay.classList.remove('boss-enrage', 'mob-enrage', 'active');
@@ -905,12 +950,15 @@ document.getElementById('enrageBannerTitle').textContent = isBoss
   ? `BOSS ${enemyName.toUpperCase()} WCHODZI W FURIĘ!`
   : `${enemyName.toUpperCase()} WPADA W SZAŁ!`;
 
+document.body.classList.add('enrage-lock-active');
 void overlay.offsetWidth;
 overlay.classList.add('active');
-spawnBurst(innerWidth * 0.5, innerHeight * 0.5, isBoss ? '#fde047' : '#e879f9', isBoss ? 95 : 55, isBoss ? 2.0 : 1.45);
+if (settings.fx) {
+spawnBurst(innerWidth * 0.5, innerHeight * 0.5, isBoss ? '#fb7185' : '#38bdf8', isBoss ? 95 : 55, isBoss ? 2.0 : 1.45);
+}
 clearTimeout(enrageTimer);
 enrageTimer = setTimeout(() => {
-overlay.classList.remove('active', 'boss-enrage', 'mob-enrage', 'suppressed');
+clearEnrageLock();
 }, 2150);
 }
 
@@ -1111,7 +1159,7 @@ return `<div class="tt-head">${SVG_ICONS.wzmocnienie}<div><div class="tt-sub">Ef
 const tooltipEl = document.getElementById('statusTooltip');
 function hideStatusTooltip() { tooltipAnchor = null; tooltipEl.classList.remove('open', 'danger-tt'); tooltipEl.innerHTML = ''; }
 function showStatusTooltip(kind, anchorEl, cardIdx = -1) {
-if (isBossCinematicActive() || activeMenu || !game || !anchorEl || !anchorEl.isConnected) { hideStatusTooltip(); return; }
+if (isBossCinematicActive() || isEnrageLocked() || activeMenu || !game || !anchorEl || !anchorEl.isConnected) { hideStatusTooltip(); return; }
 const e = game.enemy || {};
 const plagueMult = hasRelic('plague_vial') ? 1.5 : 1;
 const mult = comboMultiplier();
@@ -1188,7 +1236,7 @@ case 'enemy-shield':
 html = `<div class="tt-head">${SVG_ICONS.obrona}<div><div class="tt-sub">Pancerz wroga</div><div class="tt-title">Tarcza ${e.block || 0}</div></div></div><div class="tt-desc">Przebicie, Trucizna i Kombo 2.5x ignorują tarczę.</div>`;
 break;
 case 'enemy-hp':
-html = `<div class="tt-head">${SVG_ICONS.atak}<div><div class="tt-sub">Przeciwnik</div><div class="tt-title">HP wroga (${e.hp}/${e.maxHp})</div></div></div><div class="tt-desc">Poniżej 40% HP przeciwnik wpada w FURIĘ.</div>`;
+html = `<div class="tt-head">${SVG_ICONS.atak}<div><div class="tt-sub">Przeciwnik</div><div class="tt-title">HP wroga (${e.hp}/${e.maxHp})</div></div></div><div class="tt-desc">Poniżej 40% HP przeciwnik wpada w FURIĘ (-40% HP).</div>`;
 break;
 case 'enemy-reactive':
 html = `<div class="tt-head">${SVG_ICONS.bolt}<div><div class="tt-sub">Mechanika</div><div class="tt-title">Reakcja na kombo (${e.comboThreshold})</div></div></div><div class="tt-desc">Przy wysokim kombo wróg zyskuje +2 DMG.</div>`;
@@ -1221,7 +1269,7 @@ tooltipEl.classList.add('open');
 }
 
 document.addEventListener('mouseover', (e) => {
-if (isBossCinematicActive() || activeMenu) return hideStatusTooltip();
+if (isBossCinematicActive() || isEnrageLocked() || activeMenu) return hideStatusTooltip();
 const target = e.target.closest('.status-hover');
 if (target) showStatusTooltip(target.dataset.tooltip, target, Number(target.dataset.cardIdx ?? -1));
 });
@@ -1322,7 +1370,7 @@ renderDropdownBody(activeMenu);
 panel.classList.add('open');
 }
 
-document.querySelectorAll('.pill.has-popover').forEach(pill => pill.addEventListener('click', (e) => { e.stopPropagation(); setDropdown(activeMenu === pill.dataset.menu ? null : pill.dataset.menu); }));
+document.querySelectorAll('.pill.has-popover').forEach(pill => pill.addEventListener('click', (e) => { if (isEnrageLocked()) return; e.stopPropagation(); setDropdown(activeMenu === pill.dataset.menu ? null : pill.dataset.menu); }));
 document.addEventListener('click', (e) => { if (activeMenu && !e.target.closest('#dropdownPanel') && !e.target.closest('.pill.has-popover')) setDropdown(null); });
 addEventListener('resize', () => { if (activeMenu) setDropdown(activeMenu); });
 
@@ -1385,10 +1433,10 @@ if (withSound) playThunderSound(0.9 * Math.min(1.25, power));
 }
 function screenFlash() { if (!settings.fx || isBossCinematicActive() || activeMenu) return; const el = document.getElementById('flashOverlay'); el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); }
 function spawnFloat(x, y, text, color = '#f8fafc', lane = 'enemy') {
-if (!settings.fx || isBossCinematicActive() || activeMenu) return;
+if (!settings.fx || isBossCinematicActive() || isEnrageLocked() || activeMenu) return;
 const slot = floatQueues[lane] || 0; floatQueues[lane] = slot + 1;
 setTimeout(() => {
-if (isBossCinematicActive() || activeMenu) { floatQueues[lane] = Math.max(0, (floatQueues[lane] || 1) - 1); return; }
+if (isBossCinematicActive() || isEnrageLocked() || activeMenu) { floatQueues[lane] = Math.max(0, (floatQueues[lane] || 1) - 1); return; }
 const el = document.createElement('div'); el.className = 'float-num'; el.style.left = `${x}px`; el.style.top = `${y}px`; el.style.color = color; el.textContent = text;
 document.getElementById('floatLayer').appendChild(el);
 setTimeout(() => { el.remove(); floatQueues[lane] = Math.max(0, (floatQueues[lane] || 1) - 1); }, 1560);
@@ -1477,6 +1525,7 @@ localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
 syncDifficultyUi(); syncVolumeUiState(); applyAudioVolume(); syncPersistentEnrageAura();
 }
 function openSettings() {
+if (isEnrageLocked()) return;
 hideStatusTooltip(); setDropdown(null);
 const vol = settings.volume ?? 100;
 document.getElementById('optSound').checked = settings.sound;
@@ -1497,6 +1546,7 @@ if (game) { render(); setLog('Anulowano zmianę ścieżki — przywrócono zapis
 }
 }
 function openClassModal(force = false) {
+if (isEnrageLocked()) return;
 hideStatusTooltip(); setDropdown(null);
 if (force) localStorage.removeItem(SAVE_KEY);
 const box = document.getElementById('classChoices'); box.innerHTML = '';
@@ -1563,10 +1613,9 @@ lastCardType: raw.lastCardType || null, cardsPlayedThisTurn: Math.max(0, Number(
 }
 
 function startNewRun(cls) {
-hideStatusTooltip(); setDropdown(null); clearTimeout(victoryTimer); clearTimeout(enrageTimer); clearTimeout(defeatBannerTimer);
+hideStatusTooltip(); setDropdown(null); clearTimeout(victoryTimer); clearEnrageLock(); clearTimeout(defeatBannerTimer);
 enemyDefeated = false;
 document.body.classList.remove('boss-cinematic-active');
-document.getElementById('enrageBannerOverlay').classList.remove('active', 'boss-enrage', 'mob-enrage', 'suppressed');
 document.getElementById('enemyDefeatBanner').classList.remove('active');
 comboAnimTimers.forEach(clearTimeout); comboAnimTimers = [];
 document.getElementById('enemyBox').classList.remove('defeated');
@@ -1617,6 +1666,8 @@ function checkEnemyEnrage() {
 const e = game?.enemy; if (!e || enemyDefeated || e.hp <= 0 || e.enraged) return;
 if (e.hp / e.maxHp < 0.4) {
 e.enraged = true;
+const hpDrop = Math.max(0, e.hp - Math.max(1, Math.round(e.hp * 0.6)));
+e.hp = Math.max(1, e.hp - hpDrop);
 const bonusShield = Math.round(e.maxHp * (e.isBoss ? 0.18 : 0.12));
 e.block = (e.block || 0) + bonusShield; e.dmg = Math.round(e.dmg * 1.3);
 const eRect = document.getElementById('enemyBox').getBoundingClientRect();
@@ -1627,7 +1678,7 @@ shakeEnemyAvatar();
 if (e.hp > 0 && !enemyDefeated) {
 showEnrageBanner(e.name, Boolean(e.isBoss));
 }
-spawnFloat(eRect.left + eRect.width * 0.5, eRect.top - 10, `FURIA! +${bonusShield} TARCZA`, '#fda4af', 'enemy');
+spawnFloat(eRect.left + eRect.width * 0.5, eRect.top - 10, `FURIA! -${hpDrop} HP · +${bonusShield} TARCZA`, '#fda4af', 'enemy');
 }
 }
 function dealDamageToEnemy(dmg, pierce = false) {
@@ -1635,7 +1686,7 @@ let left = dmg;
 if (game.enemy.enraged) left = Math.max(1, Math.round(left * 0.75));
 if (!pierce && game.enemy.block > 0) { const abs = Math.min(game.enemy.block, left); game.enemy.block -= abs; left -= abs; }
 game.enemy.hp = Math.max(0, game.enemy.hp - left);
-if (game.enemy.hp > 0) {
+if (game.enemy.hp > 0 && !enemyDefeated) {
 checkEnemyEnrage();
 }
 return left;
@@ -1671,6 +1722,7 @@ comboAnimTimers.push(t1, t2);
 }
 
 function openFinisherModal() {
+if (isEnrageLocked()) return;
 hideStatusTooltip(); setDropdown(null);
 if (!game || (game.finisherCharge || 0) < FINISHER_NEEDED) return;
 const base = maxHandBaseValue(), boosted = Math.round(base * FINISHER_MULT);
@@ -1691,6 +1743,7 @@ if (card.str) return { label: `+${card.str} SIŁA`, boosted: false };
 return { label: 'EFEKT', boosted: false };
 }
 function playCard(idx) {
+if (isEnrageLocked() || enemyDefeated) return;
 hideStatusTooltip(); setDropdown(null);
 const card = game.hand[idx];
 if (!card || game.energy < card.cost || (game.lockedCardId && card.id === game.lockedCardId)) return;
@@ -1709,7 +1762,7 @@ const dealt = dealDamageToEnemy(Math.round((card.val + effStr) * mult), Boolean(
 flash('enemyBox', 'hit'); shakeEnemyAvatar(); playAttackSound(0.82);
 spawnSlash(ex, ey, -0.7 + Math.random() * 0.6, '#fb7185', 165); spawnSkyLightning(ex, ey, '#38bdf8', 1.15, true, false);
 spawnFloat(ex, eRect.top - 10, `-${dealt}`, '#fb7185', 'enemy');
-if (hasRelic('venom_fang')) {
+if (hasRelic('venom_fang') && game.enemy.hp > 0) {
 game.enemy.poison = (game.enemy.poison || 0) + 3;
 triggerPoisonGlow('enemyBox', hasRelic('plague_vial') ? 1.45 : 1.1);
 spawnFloat(ex, eRect.top + 14, '+3 TRUCIZNA', '#bef264', 'enemy');
@@ -1741,7 +1794,7 @@ if (game.deck.length > 0) { game.hand[idx] = game.deck.pop(); handDealToken += 1
 if (game.enemy.hp <= 0) { onVictory(); return; }
 persistGame(); render();
 }
-function rerollHand() { if (!game || game.energy < 1 || game.enemy.hp <= 0) return; game.energy -= 1; game.discard.push(...game.hand.filter(Boolean)); drawHand(4); persistGame(); render(); }
+function rerollHand() { if (isEnrageLocked() || !game || game.energy < 1 || game.enemy.hp <= 0) return; game.energy -= 1; game.discard.push(...game.hand.filter(Boolean)); drawHand(4); persistGame(); render(); }
 
 function predictEndTurnDeath() {
 const e = game?.enemy;
@@ -1761,7 +1814,7 @@ return { willDie: simHp <= 0, dmgTaken: enemyDmg + poisonDmg, enemyDmg, poisonDm
 }
 
 function requestEndTurn() {
-if (!game || game.enemy.hp <= 0 || game.hp <= 0) return;
+if (isEnrageLocked() || !game || game.enemy.hp <= 0 || game.hp <= 0) return;
 const pred = predictEndTurnDeath();
 if (pred.willDie) {
 const parts = [];
@@ -1863,10 +1916,8 @@ function onVictory() {
 if (!game) return;
 enemyDefeated = true;
 hideStatusTooltip(); setDropdown(null);
-clearTimeout(enrageTimer);
-const enrageOverlay = document.getElementById('enrageBannerOverlay');
-enrageOverlay.classList.add('suppressed');
-enrageOverlay.classList.remove('active', 'boss-enrage', 'mob-enrage');
+clearEnrageLock();
+document.getElementById('enrageBannerOverlay').classList.add('suppressed');
 comboAnimTimers.forEach(clearTimeout); comboAnimTimers = [];
 const defeatedName = game.enemy?.name || 'WRÓG';
 const isBoss = Boolean(game.enemy?.isBoss);
@@ -1937,6 +1988,7 @@ game.discard.push(...game.hand.filter(Boolean)); drawHand(4); persistGame(); ren
 setLog(`Poziom ${game.level}: ${game.enemy.name}${extraNote ? ' ' + extraNote : ''}`);
 }
 function buyShopPack() {
+if (isEnrageLocked()) return;
 if (game.gold < 10) return setLog('Za mało złota (10 złota).');
 game.gold -= 10;
 game.maxHp += 5;
@@ -1951,7 +2003,7 @@ persistGame();
 render();
 setLog(`Pakiet kupiony: +5 Max HP, +10 HP, +1 Siły oraz karta „${newCard.name}”.`);
 }
-function buyHeal() { if (game.gold < 12) return setLog('Za mało złota (12 złota).'); game.gold -= 12; game.maxHp += POTION_MAX_HP_BONUS; game.hp = Math.min(game.maxHp, game.hp + 18); game.curse = 0; game.playerPoison = 0; triggerEdgeAura('heal-burst', false); playHealSound(0.7); skipHandAnim = true; persistGame(); render(); }
+function buyHeal() { if (isEnrageLocked()) return; if (game.gold < 12) return setLog('Za mało złota (12 złota).'); game.gold -= 12; game.maxHp += POTION_MAX_HP_BONUS; game.hp = Math.min(game.maxHp, game.hp + 18); game.curse = 0; game.playerPoison = 0; triggerEdgeAura('heal-burst', false); playHealSound(0.7); skipHandAnim = true; persistGame(); render(); }
 function openRewardChoices(title, desc, choices, actionLabel, onAction) {
 hideStatusTooltip(); setDropdown(null);
 document.getElementById('modalTitle').textContent = title; document.getElementById('modalDesc').textContent = desc;
