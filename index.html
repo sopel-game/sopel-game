@@ -138,8 +138,9 @@ mask-image: radial-gradient(circle at center, black 35%, transparent 92%);
 .boss-banner small { display: block; font-size: 12px; letter-spacing: 3.5px; text-transform: uppercase; color: #fef08a; font-weight: 800; margin-bottom: 8px; }
 .boss-banner h2 { font-size: clamp(26px, 5vw, 48px); font-weight: 950; letter-spacing: 1px; background: linear-gradient(90deg, #fff, #fde047, #fb923c); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
 
-.enrage-banner-overlay { position: fixed; inset: 0; z-index: 415; pointer-events: none; display: none; place-items: center; padding: 20px; background: radial-gradient(circle, rgba(220, 38, 38, 0.42), rgba(10, 4, 8, 0.78)); backdrop-filter: blur(5px); }
+.enrage-banner-overlay { position: fixed; inset: 0; z-index: 415; pointer-events: none; display: none; place-items: center; padding: 20px; background: radial-gradient(circle, rgba(220, 38, 38, 0.42), rgba(10, 4, 8, 0.78)); backdrop-filter: blur(5px); transition: opacity 0.28s ease, visibility 0.28s ease; }
 .enrage-banner-overlay.active { display: grid; animation: cinemaFade 2.15s ease forwards; }
+.enrage-banner-overlay.suppressed { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
 .enrage-banner-box { position: relative; text-align: center; padding: 30px 48px; border-radius: 28px; background: linear-gradient(155deg, rgba(69, 10, 10, 0.99), rgba(24, 6, 14, 0.99)); border: 2.5px solid #fda4af; box-shadow: 0 0 100px rgba(244, 63, 94, 0.98), 0 0 180px rgba(220, 38, 38, 0.78), inset 0 0 42px rgba(251, 113, 133, 0.38); animation: enrageBannerShimmer 0.52s ease-in-out infinite alternate, bannerPop 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
 .enrage-banner-overlay.boss-enrage .enrage-banner-box {
 border-color: #fde047;
@@ -766,6 +767,7 @@ let bestStreak = Number(localStorage.getItem(BEST_KEY) || 0);
 let game = null;
 let audioCtx = null, masterGain = null, noiseBuffer = null, reverbNode = null, reverbWet = null, userGestureUnlocked = false;
 let victoryTimer = null, enrageTimer = null, defeatBannerTimer = null, comboAnimTimers = [], activeMenu = null, panelFilterQuery = '', skipHandAnim = false, handDealToken = 0, tooltipAnchor = null, lastPlayerBlock = 0;
+let enemyDefeated = false;
 const floatQueues = { enemy: 0, player: 0 };
 
 document.getElementById('playerAvatar').innerHTML = SVG_ICONS.player;
@@ -809,7 +811,7 @@ if (!game?.enemy?.enraged) aura.classList.remove(mode);
 function syncPersistentEnrageAura() {
 const aura = document.getElementById('edgeAura');
 if (!aura) return;
-if (settings.fx && game?.enemy?.enraged && game.enemy.hp > 0 && !isBossCinematicActive()) {
+if (settings.fx && !enemyDefeated && game?.enemy?.enraged && game.enemy.hp > 0 && !isBossCinematicActive()) {
 aura.classList.add('enrage-persistent');
 } else {
 aura.classList.remove('enrage-persistent');
@@ -888,10 +890,11 @@ setTimeout(() => box.classList.remove('gold-glow'), 780);
 
 function showEnrageBanner(enemyName, isBoss = false) {
 const enemyBox = document.getElementById('enemyBox');
-if (!settings.fx || isBossCinematicActive() || activeMenu) return;
-if (!game?.enemy || game.enemy.hp <= 0 || enemyBox?.classList.contains('defeated')) return;
-syncPersistentEnrageAura();
 const overlay = document.getElementById('enrageBannerOverlay');
+if (!settings.fx || isBossCinematicActive() || activeMenu || enemyDefeated) return;
+if (!game?.enemy || game.enemy.hp <= 0 || enemyBox?.classList.contains('defeated')) return;
+overlay.classList.remove('suppressed');
+syncPersistentEnrageAura();
 overlay.classList.remove('boss-enrage', 'mob-enrage', 'active');
 overlay.classList.add(isBoss ? 'boss-enrage' : 'mob-enrage');
 
@@ -906,7 +909,9 @@ void overlay.offsetWidth;
 overlay.classList.add('active');
 spawnBurst(innerWidth * 0.5, innerHeight * 0.5, isBoss ? '#fde047' : '#e879f9', isBoss ? 95 : 55, isBoss ? 2.0 : 1.45);
 clearTimeout(enrageTimer);
-enrageTimer = setTimeout(() => overlay.classList.remove('active', 'boss-enrage', 'mob-enrage'), 2150);
+enrageTimer = setTimeout(() => {
+overlay.classList.remove('active', 'boss-enrage', 'mob-enrage', 'suppressed');
+}, 2150);
 }
 
 function showEnemyDefeatBanner(enemyName) {
@@ -1559,8 +1564,9 @@ lastCardType: raw.lastCardType || null, cardsPlayedThisTurn: Math.max(0, Number(
 
 function startNewRun(cls) {
 hideStatusTooltip(); setDropdown(null); clearTimeout(victoryTimer); clearTimeout(enrageTimer); clearTimeout(defeatBannerTimer);
+enemyDefeated = false;
 document.body.classList.remove('boss-cinematic-active');
-document.getElementById('enrageBannerOverlay').classList.remove('active', 'boss-enrage', 'mob-enrage');
+document.getElementById('enrageBannerOverlay').classList.remove('active', 'boss-enrage', 'mob-enrage', 'suppressed');
 document.getElementById('enemyDefeatBanner').classList.remove('active');
 comboAnimTimers.forEach(clearTimeout); comboAnimTimers = [];
 document.getElementById('enemyBox').classList.remove('defeated');
@@ -1608,7 +1614,7 @@ if (game.relics.includes(id)) return true;
 return game.relics.includes(LEGENDARY_RELIC.id) && RELIC_POOL.some(r => r.id === id);
 }
 function checkEnemyEnrage() {
-const e = game?.enemy; if (!e || e.hp <= 0 || e.enraged) return;
+const e = game?.enemy; if (!e || enemyDefeated || e.hp <= 0 || e.enraged) return;
 if (e.hp / e.maxHp < 0.4) {
 e.enraged = true;
 const bonusShield = Math.round(e.maxHp * (e.isBoss ? 0.18 : 0.12));
@@ -1618,7 +1624,9 @@ screenFlash(); spawnSkyLightning(eRect.left + eRect.width * 0.5, eRect.top + 35,
 spawnShockwave(eRect.left + eRect.width * 0.5, eRect.top + 35, '#fb7185', 420, 10);
 spawnBurst(eRect.left + eRect.width * 0.5, eRect.top + 35, '#f43f5e', 72, 1.65);
 shakeEnemyAvatar();
+if (e.hp > 0 && !enemyDefeated) {
 showEnrageBanner(e.name, Boolean(e.isBoss));
+}
 spawnFloat(eRect.left + eRect.width * 0.5, eRect.top - 10, `FURIA! +${bonusShield} TARCZA`, '#fda4af', 'enemy');
 }
 }
@@ -1627,7 +1635,9 @@ let left = dmg;
 if (game.enemy.enraged) left = Math.max(1, Math.round(left * 0.75));
 if (!pierce && game.enemy.block > 0) { const abs = Math.min(game.enemy.block, left); game.enemy.block -= abs; left -= abs; }
 game.enemy.hp = Math.max(0, game.enemy.hp - left);
+if (game.enemy.hp > 0) {
 checkEnemyEnrage();
+}
 return left;
 }
 
@@ -1637,7 +1647,7 @@ const ex = eRect.left + eRect.width * 0.55, ey = eRect.top + eRect.height * 0.45
 screenFlash(); triggerScreenShake(true); shakeEnemyAvatar();
 spawnShockwave(ex, ey, '#fef08a', 340, 8); spawnSkyLightning(ex, ey, color, 1.6, true, false);
 const t1 = setTimeout(() => {
-if (!game || game.enemy.hp <= 0 || isBossCinematicActive()) return;
+if (!game || enemyDefeated || game.enemy.hp <= 0 || isBossCinematicActive()) return;
 const dealt1 = dealDamageToEnemy(Math.round(totalDmg * 0.45), true);
 flash('enemyBox', 'hit'); shakeEnemyAvatar();
 spawnSlash(ex, ey, 0.65, '#38bdf8', 210); spawnBurst(ex, ey, '#fef08a', 48, 1.45);
@@ -1646,7 +1656,7 @@ if (game.enemy.hp <= 0) { onVictory(); return; }
 persistGame(); render();
 }, 160);
 const t2 = setTimeout(() => {
-if (!game || game.enemy.hp <= 0 || isBossCinematicActive()) return;
+if (!game || enemyDefeated || game.enemy.hp <= 0 || isBossCinematicActive()) return;
 const extraRelic = hasRelic('storm_relic') ? Math.round(game.enemy.hp * 0.25) : 0;
 if (extraRelic > 0) triggerGoldRelicGlow('enemyBox');
 const dealt2 = dealDamageToEnemy(Math.max(1, totalDmg - Math.round(totalDmg * 0.45)) + extraRelic, true);
@@ -1773,7 +1783,8 @@ game.enemy.hp = Math.max(0, game.enemy.hp - pDmg);
 triggerPoisonGlow('enemyBox', plagueMult > 1 ? 1.45 : 1.1);
 const eRect = document.getElementById('enemyBox').getBoundingClientRect();
 spawnFloat(eRect.left + eRect.width * 0.55, eRect.top - 10, `-${pDmg} TRUCIZNA`, '#bef264', 'enemy');
-checkEnemyEnrage(); if (game.enemy.hp <= 0) { onVictory(); return; }
+if (game.enemy.hp <= 0) { onVictory(); return; }
+checkEnemyEnrage();
 }
 const penaltyDmg = (game.enemy.reactive && game.cardsPlayedThisTurn >= 3) ? 4 : 0;
 const dmgTaken = Math.max(0, game.enemy.dmg + penaltyDmg - game.block);
@@ -1791,7 +1802,11 @@ if (game.enemy.pattern === 'klatwa') {
 game.curse = Math.min(3, game.curse + 1);
 triggerCurseLockGlow('playerBox', `KLĄTWA -${game.curse}`);
 }
-if (game.thorns > 0) { dealDamageToEnemy(game.thorns, true); shakeEnemyAvatar(); }
+if (game.thorns > 0) {
+dealDamageToEnemy(game.thorns, true);
+shakeEnemyAvatar();
+if (game.enemy.hp <= 0) { onVictory(); return; }
+}
 if (game.regen > 0 && game.hp > 0) { game.hp = Math.min(game.maxHp, game.hp + game.regen); triggerEdgeAura('heal-burst', false); playHealSound(0.45); }
 if (game.enemy.hp <= 0) { onVictory(); return; }
 if (game.hp <= 0) { localStorage.removeItem(SAVE_KEY); openRewardChoices('Koniec wyprawy', `Poległeś na poziomie ${game.level}.`, [], 'Nowa wyprawa', () => { closeModal('rewardModal'); openClassModal(true); }); render(); return; }
@@ -1846,9 +1861,12 @@ spawnShockwave(ex, ey, '#38bdf8', isBoss ? 480 : 320, 8);
 
 function onVictory() {
 if (!game) return;
+enemyDefeated = true;
 hideStatusTooltip(); setDropdown(null);
 clearTimeout(enrageTimer);
-document.getElementById('enrageBannerOverlay').classList.remove('active', 'boss-enrage', 'mob-enrage');
+const enrageOverlay = document.getElementById('enrageBannerOverlay');
+enrageOverlay.classList.add('suppressed');
+enrageOverlay.classList.remove('active', 'boss-enrage', 'mob-enrage');
 comboAnimTimers.forEach(clearTimeout); comboAnimTimers = [];
 const defeatedName = game.enemy?.name || 'WRÓG';
 const isBoss = Boolean(game.enemy?.isBoss);
@@ -1908,6 +1926,8 @@ advanceToLevel(nextLevel);
 }
 function advanceToLevel(nextLevel, extraNote = '') {
 closeModal('rewardModal'); document.getElementById('enemyBox').classList.remove('defeated');
+enemyDefeated = false;
+document.getElementById('enrageBannerOverlay').classList.remove('suppressed');
 game.level = Math.min(MAX_LEVEL, nextLevel);
 game.hp = Math.min(game.maxHp, game.hp + 10); game.curse = Math.max(0, game.curse - 1); game.playerPoison = Math.max(0, (game.playerPoison || 0) - 1);
 game.block = hasRelic('iron_crown') ? 8 : 0; if (hasRelic('iron_crown')) { game.strength = Math.min(45, game.strength + 1); triggerGoldRelicGlow('playerBox'); }
