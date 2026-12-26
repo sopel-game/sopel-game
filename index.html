@@ -1610,11 +1610,34 @@ game.thorns = 0; game.energy = 3; game.combo = 0; game.lastCardType = null; game
 game.discard.push(...game.hand.filter(Boolean)); drawHand(4); persistGame(); render();
 }
 
+function playVictoryOverkillFx(isBoss = false) {
+if (!settings.fx || isBossCinematicActive() || activeMenu) return;
+const eRect = document.getElementById('enemyBox')?.getBoundingClientRect();
+const ex = eRect ? eRect.left + eRect.width * 0.55 : innerWidth * 0.65;
+const ey = eRect ? eRect.top + eRect.height * 0.45 : innerHeight * 0.35;
+const power = isBoss ? 2.1 : 1.65;
+screenFlash();
+triggerScreenShake(true);
+spawnShockwave(ex, ey, '#fde047', isBoss ? 480 : 360, 10);
+spawnShockwave(ex, ey, '#f43f5e', isBoss ? 560 : 420, 7);
+spawnSkyLightning(ex, ey, '#fde047', power, true, false);
+spawnBurst(ex, ey, '#fef08a', isBoss ? 85 : 55, power);
+setTimeout(() => {
+if (isBossCinematicActive() || activeMenu) return;
+screenFlash();
+triggerScreenShake(true);
+spawnSlash(ex, ey, -0.5, '#ffffff', isBoss ? 280 : 210);
+spawnSkyLightning(ex - 40, ey, '#e879f9', power * 1.05, true, false);
+spawnShockwave(ex, ey, '#38bdf8', isBoss ? 440 : 320, 8);
+}, 160);
+}
+
 function onVictory() {
 if (!game) return;
 hideStatusTooltip(); setDropdown(null);
 comboAnimTimers.forEach(clearTimeout); comboAnimTimers = [];
 document.getElementById('enemyBox').classList.add('defeated');
+playVictoryOverkillFx(Boolean(game.enemy?.isBoss));
 game.streak += 1;
 if (game.streak > bestStreak) { bestStreak = game.streak; localStorage.setItem(BEST_KEY, String(bestStreak)); }
 const goldReward = 14 + Math.min(24, game.level * 2) + (game.enemy.isBoss ? 30 : 0);
