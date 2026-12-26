@@ -270,11 +270,18 @@ header { position: relative; z-index: 160; padding: 10px 18px; display: flex; fl
 .f-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
 .f-name { font-size: 18px; font-weight: 900; letter-spacing: 0.2px; color: #ffffff; }
 .badge { font-size: 11px; font-weight: 900; letter-spacing: 0.4px; padding: 3px 10px; border-radius: 999px; background: rgba(120, 53, 15, 0.85); color: #fef08a; border: 1.5px solid #fbbf24; display: inline-flex; align-items: center; gap: 5px; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95); }
+.badge svg { width: 14px; height: 14px; display: block; flex-shrink: 0; }
 .badge.curse { background: rgba(76, 29, 149, 0.9); color: #f3e8ff; border: 1.5px solid #c084fc; }
 .badge.reactive { background: rgba(136, 19, 55, 0.9); color: #ffe4e6; border: 1.5px solid #fb7185; }
 .badge.poison { background: rgba(54, 83, 20, 0.94); color: #f7fee7; border: 1.5px solid #a3e635; }
 .badge.shield { background: rgba(12, 74, 110, 0.94); color: #e0f2fe; border: 1.5px solid #38bdf8; box-shadow: inset 0 0 0 1px rgba(186, 230, 253, 0.25); }
 .badge.enrage { background: rgba(159, 18, 57, 0.95); color: #fff1f2; border: 1.5px solid #fda4af; }
+.badge.mob-enrage {
+background: linear-gradient(135deg, rgba(88, 28, 135, 0.96), rgba(15, 23, 42, 0.96));
+color: #f3e8ff;
+border: 1.5px solid #67e8f9;
+box-shadow: 0 0 16px rgba(56, 189, 248, 0.72), 0 0 26px rgba(168, 85, 247, 0.48), inset 0 0 8px rgba(103, 232, 249, 0.35);
+}
 .status-hover { transition: filter 0.15s ease, transform 0.15s ease; }
 .status-hover:hover { filter: brightness(1.16); }
 
@@ -290,12 +297,14 @@ header { position: relative; z-index: 160; padding: 10px 18px; display: flex; fl
 .status-tooltip { display: none; position: fixed; z-index: 360; width: min(345px, calc(100vw - 24px)); padding: 13px 15px; border-radius: 15px; background: #080d1a; border: 1.5px solid #67e8f9; box-shadow: 0 22px 54px rgba(0, 0, 0, 0.96); pointer-events: none; animation: cardIn 0.14s ease both; }
 .status-tooltip.open { display: block; }
 .status-tooltip.danger-tt { border-color: #fb7185; box-shadow: 0 22px 54px rgba(0, 0, 0, 0.96), 0 0 28px rgba(244, 63, 94, 0.45); }
+.status-tooltip.mob-enrage-tt { border-color: #67e8f9; box-shadow: 0 22px 54px rgba(0, 0, 0, 0.96), 0 0 28px rgba(56, 189, 248, 0.55), 0 0 42px rgba(168, 85, 247, 0.35); }
 .status-tooltip.boss-tt { border-color: #fde047; box-shadow: 0 22px 54px rgba(0, 0, 0, 0.96), 0 0 30px rgba(250, 204, 21, 0.5); }
 .tt-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
 .tt-head svg { width: 28px; height: 28px; flex-shrink: 0; }
 .tt-title { font-size: 14px; font-weight: 900; color: #ffffff; }
 .tt-sub { font-size: 10px; color: #67e8f9; font-weight: 900; text-transform: uppercase; letter-spacing: 0.9px; }
 .tt-sub.danger-sub { color: #fda4af; }
+.tt-sub.mob-sub { color: #67e8f9; }
 .tt-sub.boss-sub { color: #fde047; }
 .tt-desc { font-size: 12.5px; color: #e2e8f0; line-height: 1.45; }
 .tt-list { margin: 6px 0 0 16px; font-size: 12px; color: #e2e8f0; line-height: 1.45; }
@@ -572,7 +581,7 @@ header.glass { padding: 6px 10px; gap: 6px; }
 <div class="f-top">
 <div class="f-name" id="uiEnemyName">Strażnik Iskier</div>
 <span class="badge status-hover" data-tooltip="enemy-boss" id="uiEnemyTag" style="display:none;">BOSS</span>
-<span class="badge enrage status-hover" data-tooltip="enemy-enrage" id="uiEnemyEnrage" style="display:none;">FURIA &lt;40%</span>
+<span class="badge enrage status-hover" data-tooltip="enemy-enrage" id="uiEnemyEnrage" style="display:none;"><span id="icoEnrageBadge"></span><span id="uiEnemyEnrageText">FURIA &lt;40%</span></span>
 <span class="badge shield status-hover" data-tooltip="enemy-shield" id="uiEnemyShieldBadge">TARCZA 0</span>
 <span class="badge reactive status-hover" data-tooltip="enemy-reactive" id="uiEnemyReactive" style="display:none;">REAKCJA KOMBO</span>
 <span class="badge poison status-hover" data-tooltip="poison-enemy" id="uiEnemyPoison" style="display:none;">TRUCIZNA 0</span>
@@ -691,6 +700,8 @@ const POTION_MAX_HP_BONUS = 8;
 const SVG_ICONS = {
 player: `<svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="15" r="8" fill="#22d3ee" fill-opacity="0.35" stroke="#a5f3fc" stroke-width="2.6"/><path d="M11 40c2-9 8-14 13-14s11 5 13 14" stroke="#c7d2fe" stroke-width="3" stroke-linecap="round"/><path d="M36 9l4.5 19-4.5 7-4.5-7L36 9z" fill="#6366f1" stroke="#e0e7ff" stroke-width="2"/></svg>`,
 skull: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 3a7.5 7.5 0 00-7.5 7.5c0 2.9 1.6 5.1 3.5 6.3V20a1 1 0 001 1h6a1 1 0 001-1v-3.2c1.9-1.2 3.5-3.4 3.5-6.3A7.5 7.5 0 0012 3z" fill="#fda4af" fill-opacity="0.25" stroke="#fff1f2" stroke-width="2" stroke-linejoin="round"/><circle cx="9.3" cy="11.2" r="1.6" fill="#fff"/><circle cx="14.7" cy="11.2" r="1.6" fill="#fff"/><path d="M10.2 17.5v2.5M13.8 17.5v2.5" stroke="#fff1f2" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+furiaBoss: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 2.5c2.2 3.3 5.5 5.2 5.5 10.1a5.5 5.5 0 11-11 0c0-2.6 1.1-4.5 2.4-6.2.1 1.6.9 2.5 1.8 2.5.9 0 1.3-2.6 1.3-6.4z" fill="#fb7185" fill-opacity="0.45" stroke="#fef08a" stroke-width="2" stroke-linejoin="round"/></svg>`,
+szalMob: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.5" fill="#7e22ce" fill-opacity="0.35" stroke="#67e8f9" stroke-width="1.8"/><path d="M13.5 4.2L6.8 13.2h5.1l-1.4 6.6 6.7-9h-5.1l1.4-6.6z" fill="#c084fc" stroke="#e0f2fe" stroke-width="1.7" stroke-linejoin="round"/></svg>`,
 sword: `<svg viewBox="0 0 64 64" fill="none"><path d="M47 9l8 8-24 24-11 3 3-11L47 9z" fill="#e0f2fe" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round"/><path d="M39 17l8 8" stroke="#fef08a" stroke-width="2.6" stroke-linecap="round"/><path d="M14 38l12 12M19 45l-9 9M12 43l9 9" stroke="#fbbf24" stroke-width="3.2" stroke-linecap="round"/></svg>`,
 lock: `<svg viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="10" rx="2.5" fill="#d8b4fe" fill-opacity="0.35" stroke="#faf5ff" stroke-width="2.1"/><path d="M8 11V7.5a4 4 0 018 0V11" stroke="#faf5ff" stroke-width="2.1" stroke-linecap="round"/><circle cx="12" cy="16" r="1.5" fill="#fff"/></svg>`,
 atak: `<svg viewBox="0 0 36 36" fill="none"><path d="M7 29L29 7M19 7h10v10" stroke="#fda4af" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
@@ -1169,7 +1180,7 @@ return `<div class="tt-head">${SVG_ICONS.wzmocnienie}<div><div class="tt-sub">Ef
 }
 
 const tooltipEl = document.getElementById('statusTooltip');
-function hideStatusTooltip() { tooltipAnchor = null; tooltipEl.classList.remove('open', 'danger-tt', 'boss-tt'); tooltipEl.innerHTML = ''; }
+function hideStatusTooltip() { tooltipAnchor = null; tooltipEl.classList.remove('open', 'danger-tt', 'mob-enrage-tt', 'boss-tt'); tooltipEl.innerHTML = ''; }
 function showStatusTooltip(kind, anchorEl, cardIdx = -1) {
 if (isBossCinematicActive() || isEnrageLocked() || activeMenu || !game || !anchorEl || !anchorEl.isConnected) { hideStatusTooltip(); return; }
 const e = game.enemy || {};
@@ -1177,6 +1188,7 @@ const plagueMult = hasRelic('plague_vial') ? 1.5 : 1;
 const mult = comboMultiplier();
 let html = '';
 let isDanger = false;
+let isMobEnrage = false;
 let isBoss = false;
 if (kind === 'card' && cardIdx >= 0 && game.hand[cardIdx]) {
 html = cardHoverHtml(game.hand[cardIdx]);
@@ -1255,14 +1267,19 @@ case 'enemy-shield':
 html = `<div class="tt-head">${SVG_ICONS.obrona}<div><div class="tt-sub">Pancerz wroga</div><div class="tt-title">Tarcza ${e.block || 0}</div></div></div><div class="tt-desc">Przebicie, Trucizna i Kombo 2.5x ignorują tarczę.</div>`;
 break;
 case 'enemy-hp':
-html = `<div class="tt-head">${SVG_ICONS.atak}<div><div class="tt-sub">Przeciwnik</div><div class="tt-title">HP wroga (${e.hp}/${e.maxHp})</div></div></div><div class="tt-desc">Poniżej 40% HP przeciwnik wpada w FURIĘ (-40% HP).</div>`;
+html = `<div class="tt-head">${SVG_ICONS.atak}<div><div class="tt-sub">Przeciwnik</div><div class="tt-title">HP wroga (${e.hp}/${e.maxHp})</div></div></div><div class="tt-desc">Poniżej 40% HP przeciwnik wpada w FURIĘ / SZAŁ.</div>`;
 break;
 case 'enemy-reactive':
 html = `<div class="tt-head">${SVG_ICONS.bolt}<div><div class="tt-sub">Mechanika</div><div class="tt-title">Reakcja na kombo (${e.comboThreshold})</div></div></div><div class="tt-desc">Przy wysokim kombo wróg zyskuje +2 DMG, a przy 3+ kartach w turze dodaje +4 kary.</div>`;
 break;
 case 'enemy-enrage':
+if (e.isBoss) {
 isDanger = true;
-html = `<div class="tt-head">${SVG_ICONS.atak}<div><div class="tt-sub danger-sub">Furia &lt;40% HP</div><div class="tt-title">Szał przeciwnika</div></div></div><div class="tt-desc">+30% DMG, dodatkowa tarcza i -25% otrzymanych obrażeń.</div>`;
+html = `<div class="tt-head">${SVG_ICONS.furiaBoss}<div><div class="tt-sub danger-sub">Furia bossa &lt;40% HP</div><div class="tt-title">Furia bossa</div></div></div><div class="tt-desc">+30% DMG, dodatkowa tarcza (+18% Max HP) i -25% otrzymanych obrażeń.</div>`;
+} else {
+isMobEnrage = true;
+html = `<div class="tt-head">${SVG_ICONS.szalMob}<div><div class="tt-sub mob-sub">Szał przeciwnika &lt;40% HP</div><div class="tt-title">Szał wroga (fioletowa poświata)</div></div></div><div class="tt-desc">Przeciwnik wpada w szał: <strong>+30% DMG</strong>, dodatkowa tarcza (+12% Max HP) oraz <strong>-25% otrzymanych obrażeń</strong>.</div>`;
+}
 break;
 case 'poison-enemy':
 html = `<div class="tt-head">${SVG_ICONS.poison}<div><div class="tt-sub">Status</div><div class="tt-title">Trucizna na wrogu (${e.poison || 0})</div></div></div><div class="tt-formula">Obrażenia: <strong>-${Math.round((e.poison || 0) * plagueMult)} HP</strong></div>`;
@@ -1279,6 +1296,7 @@ hideStatusTooltip(); return;
 }
 tooltipAnchor = anchorEl;
 tooltipEl.classList.toggle('danger-tt', isDanger);
+tooltipEl.classList.toggle('mob-enrage-tt', isMobEnrage);
 tooltipEl.classList.toggle('boss-tt', isBoss);
 tooltipEl.innerHTML = html;
 const r = anchorEl.getBoundingClientRect();
@@ -1683,8 +1701,9 @@ if (game.level < 11 || !Array.isArray(game.relics)) return false;
 if (game.relics.includes(id)) return true;
 return game.relics.includes(LEGENDARY_RELIC.id) && RELIC_POOL.some(r => r.id === id);
 }
-function checkEnemyEnrage() {
+function checkEnemyEnrage(rawLeftover = 0) {
 const e = game?.enemy; if (!e || enemyDefeated || e.hp <= 0 || e.enraged) return;
+if (rawLeftover > 0 && e.hp <= rawLeftover) return;
 if (e.hp / e.maxHp < 0.4) {
 e.enraged = true;
 const hpDrop = Math.max(0, e.hp - Math.max(1, Math.round(e.hp * 0.6)));
@@ -1692,23 +1711,24 @@ e.hp = Math.max(1, e.hp - hpDrop);
 const bonusShield = Math.round(e.maxHp * (e.isBoss ? 0.18 : 0.12));
 e.block = (e.block || 0) + bonusShield; e.dmg = Math.round(e.dmg * 1.3);
 const eRect = document.getElementById('enemyBox').getBoundingClientRect();
-screenFlash(); spawnSkyLightning(eRect.left + eRect.width * 0.5, eRect.top + 35, '#ef4444', 1.75, true, true);
-spawnShockwave(eRect.left + eRect.width * 0.5, eRect.top + 35, '#fb7185', 420, 10);
-spawnBurst(eRect.left + eRect.width * 0.5, eRect.top + 35, '#f43f5e', 72, 1.65);
+screenFlash(); spawnSkyLightning(eRect.left + eRect.width * 0.5, eRect.top + 35, e.isBoss ? '#ef4444' : '#38bdf8', 1.75, true, true);
+spawnShockwave(eRect.left + eRect.width * 0.5, eRect.top + 35, e.isBoss ? '#fb7185' : '#c084fc', 420, 10);
+spawnBurst(eRect.left + eRect.width * 0.5, eRect.top + 35, e.isBoss ? '#f43f5e' : '#67e8f9', 72, 1.65);
 shakeEnemyAvatar();
 if (e.hp > 0 && !enemyDefeated) {
 showEnrageBanner(e.name, Boolean(e.isBoss));
 }
-spawnFloat(eRect.left + eRect.width * 0.5, eRect.top - 10, `FURIA! -${hpDrop} HP · +${bonusShield} TARCZA`, '#fda4af', 'enemy');
+spawnFloat(eRect.left + eRect.width * 0.5, eRect.top - 10, `${e.isBoss ? 'FURIA' : 'SZAŁ'}! -${hpDrop} HP · +${bonusShield} TARCZA`, e.isBoss ? '#fda4af' : '#67e8f9', 'enemy');
 }
 }
 function dealDamageToEnemy(dmg, pierce = false) {
 let left = dmg;
 if (game.enemy.enraged) left = Math.max(1, Math.round(left * 0.75));
 if (!pierce && game.enemy.block > 0) { const abs = Math.min(game.enemy.block, left); game.enemy.block -= abs; left -= abs; }
+const prevHp = game.enemy.hp;
 game.enemy.hp = Math.max(0, game.enemy.hp - left);
-if (game.enemy.hp > 0 && !enemyDefeated) {
-checkEnemyEnrage();
+if (game.enemy.hp > 0 && !enemyDefeated && prevHp > left) {
+checkEnemyEnrage(0);
 }
 return left;
 }
@@ -1853,12 +1873,13 @@ if (game.enemy.hp <= 0 || game.hp <= 0) return;
 const plagueMult = hasRelic('plague_vial') ? 1.5 : 1;
 if ((game.enemy.poison || 0) > 0) {
 const pDmg = Math.round(game.enemy.poison * plagueMult);
+const prevEnemyHp = game.enemy.hp;
 game.enemy.hp = Math.max(0, game.enemy.hp - pDmg);
 triggerPoisonGlow('enemyBox', plagueMult > 1 ? 1.45 : 1.1);
 const eRect = document.getElementById('enemyBox').getBoundingClientRect();
 spawnFloat(eRect.left + eRect.width * 0.55, eRect.top - 10, `-${pDmg} TRUCIZNA`, '#bef264', 'enemy');
 if (game.enemy.hp <= 0) { onVictory(); return; }
-checkEnemyEnrage();
+if (prevEnemyHp > pDmg) checkEnemyEnrage(0);
 }
 const penaltyDmg = (game.enemy.reactive && game.cardsPlayedThisTurn >= 3) ? 4 : 0;
 const dmgTaken = Math.max(0, game.enemy.dmg + penaltyDmg - game.block);
@@ -2088,7 +2109,12 @@ document.getElementById('enemyAvatar').innerHTML = ENEMY_AVATARS[e.name] || ENEM
 document.getElementById('uiEnemyName').textContent = e.name;
 document.getElementById('uiEnemyTag').style.display = e.isBoss ? 'inline-block' : 'none';
 document.getElementById('uiEnemyTag').textContent = e.isTower ? 'BOSS WIEŻY' : 'BOSS';
-document.getElementById('uiEnemyEnrage').style.display = e.enraged ? 'inline-block' : 'none';
+const enrageBadge = document.getElementById('uiEnemyEnrage');
+enrageBadge.style.display = e.enraged ? 'inline-flex' : 'none';
+enrageBadge.classList.toggle('mob-enrage', !e.isBoss);
+enrageBadge.classList.toggle('enrage', Boolean(e.isBoss));
+document.getElementById('icoEnrageBadge').innerHTML = e.isBoss ? SVG_ICONS.furiaBoss : SVG_ICONS.szalMob;
+document.getElementById('uiEnemyEnrageText').textContent = e.isBoss ? 'FURIA <40%' : 'SZAŁ <40%';
 document.getElementById('uiEnemyShieldBadge').textContent = `TARCZA ${e.block || 0}`;
 document.getElementById('uiEnemyReactive').style.display = e.reactive ? 'inline-block' : 'none';
 document.getElementById('uiEnemyPoison').style.display = (e.poison || 0) > 0 ? 'inline-flex' : 'none';
