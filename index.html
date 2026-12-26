@@ -141,6 +141,16 @@ mask-image: radial-gradient(circle at center, black 35%, transparent 92%);
 .enrage-banner-overlay { position: fixed; inset: 0; z-index: 415; pointer-events: none; display: none; place-items: center; padding: 20px; background: radial-gradient(circle, rgba(220, 38, 38, 0.42), rgba(10, 4, 8, 0.78)); backdrop-filter: blur(5px); }
 .enrage-banner-overlay.active { display: grid; animation: cinemaFade 2.15s ease forwards; }
 .enrage-banner-box { position: relative; text-align: center; padding: 30px 48px; border-radius: 28px; background: linear-gradient(155deg, rgba(69, 10, 10, 0.99), rgba(24, 6, 14, 0.99)); border: 2.5px solid #fda4af; box-shadow: 0 0 100px rgba(244, 63, 94, 0.98), 0 0 180px rgba(220, 38, 38, 0.78), inset 0 0 42px rgba(251, 113, 133, 0.38); animation: enrageBannerShimmer 0.52s ease-in-out infinite alternate, bannerPop 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.enrage-banner-overlay.boss-enrage .enrage-banner-box {
+border-color: #fde047;
+background: linear-gradient(155deg, rgba(120, 53, 15, 0.99), rgba(69, 10, 10, 0.99));
+box-shadow: 0 0 120px rgba(250, 204, 21, 0.95), 0 0 210px rgba(244, 63, 94, 0.85);
+}
+.enrage-banner-overlay.mob-enrage .enrage-banner-box {
+border-color: #f0abfc;
+background: linear-gradient(155deg, rgba(88, 28, 135, 0.99), rgba(30, 10, 45, 0.99));
+box-shadow: 0 0 100px rgba(217, 70, 239, 0.9), 0 0 170px rgba(244, 63, 94, 0.65);
+}
 .enrage-banner-box small { display: block; font-size: 13px; letter-spacing: 3.5px; text-transform: uppercase; color: #fecdd3; font-weight: 950; margin-bottom: 8px; text-shadow: 0 0 18px rgba(244, 63, 94, 0.95); }
 .enrage-banner-box h2 { font-size: clamp(24px, 4.6vw, 48px); font-weight: 950; letter-spacing: 1px; background: linear-gradient(90deg, #fff1f2, #fb7185, #ef4444, #fef08a, #fb7185); background-size: 220% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: redShimmer 1.05s linear infinite; }
 
@@ -251,6 +261,8 @@ header { position: relative; z-index: 160; padding: 10px 18px; display: flex; fl
 .tt-sub { font-size: 10px; color: #67e8f9; font-weight: 900; text-transform: uppercase; letter-spacing: 0.9px; }
 .tt-sub.danger-sub { color: #fda4af; }
 .tt-desc { font-size: 12.5px; color: #e2e8f0; line-height: 1.45; }
+.tt-list { margin: 6px 0 0 16px; font-size: 12px; color: #e2e8f0; line-height: 1.45; }
+.tt-list li { margin-bottom: 3px; }
 .tt-formula { margin-top: 7px; padding: 6px 9px; border-radius: 9px; background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(125, 211, 252, 0.45); font-size: 11.5px; color: #f0f9ff; }
 
 .f-intent { font-size: 12px; font-weight: 750; padding: 4px 11px; border-radius: 999px; margin-top: 6px; display: inline-block; background: rgba(136, 19, 55, 0.52); color: #ffe4e6; border: 1px solid rgba(251, 113, 133, 0.65); }
@@ -551,9 +563,9 @@ header.glass { padding: 6px 10px; gap: 6px; }
 <section class="controls glass">
 <div class="btn-row">
 <button class="primary" id="endTurnBtn" onclick="requestEndTurn()"><span class="btn-ico" id="icoEndTurn"></span>Zakończ turę</button>
-<button onclick="rerollHand()"><span class="btn-ico" id="icoReroll"></span>Przerzuć rękę (1 EN)</button>
-<button onclick="buyShopPack()" class="status-hover" data-tooltip="shop-pack" title="Pakiet: +5 Max HP, +10 HP, +1 Siły i losowa karta do talii"><span class="btn-ico" id="icoPack"></span>Sklep: Pakiet (10 zł · +5 Max HP, +10 HP, +1 Siły, karta)</button>
-<button onclick="buyHeal()"><span class="btn-ico" id="icoPotion"></span>Sklep: Mikstura +18 HP / +8 Max (12 złota)</button>
+<button id="rerollBtn" class="status-hover" data-tooltip="reroll-hand" onclick="rerollHand()"><span class="btn-ico" id="icoReroll"></span>Przerzuć rękę (1 EN)</button>
+<button id="shopPackBtn" onclick="buyShopPack()" class="status-hover" data-tooltip="shop-pack" title="Pakiet: 10 złota · +5 Max HP, +10 HP, +1 Siły i losowa karta do talii"><span class="btn-ico" id="icoPack"></span>Sklep: 10 złota · Pakiet (+5 Max HP, +10 HP, +1 Siły, karta)</button>
+<button id="shopPotionBtn" onclick="buyHeal()" class="status-hover" data-tooltip="shop-potion"><span class="btn-ico" id="icoPotion"></span>Sklep: Mikstura +18 HP / +8 Max (12 złota)</button>
 <button onclick="openSettings()"><span class="btn-ico" id="icoSettings"></span>Opcje</button>
 </div>
 <div class="btn-row">
@@ -874,18 +886,27 @@ spawnBurst(cx, cy, '#fef08a', 28, 1.1);
 setTimeout(() => box.classList.remove('gold-glow'), 780);
 }
 
-function showEnrageBanner(enemyName) {
+function showEnrageBanner(enemyName, isBoss = false) {
+const enemyBox = document.getElementById('enemyBox');
 if (!settings.fx || isBossCinematicActive() || activeMenu) return;
+if (!game?.enemy || game.enemy.hp <= 0 || enemyBox?.classList.contains('defeated')) return;
 syncPersistentEnrageAura();
 const overlay = document.getElementById('enrageBannerOverlay');
-document.getElementById('enrageBannerSub').textContent = 'TRYB FURIA AKTYWNY!!!';
-document.getElementById('enrageBannerTitle').textContent = `${enemyName.toUpperCase()} WPADŁ W FURIĘ!!!`;
-overlay.classList.remove('active');
+overlay.classList.remove('boss-enrage', 'mob-enrage', 'active');
+overlay.classList.add(isBoss ? 'boss-enrage' : 'mob-enrage');
+
+document.getElementById('enrageBannerSub').textContent = isBoss
+  ? '⚡ PRZECIĄŻENIE BOSSOWE · FURIA'
+  : '🔥 SZAŁ WROGA · PRZYSPIESZENIE';
+document.getElementById('enrageBannerTitle').textContent = isBoss
+  ? `BOSS ${enemyName.toUpperCase()} WCHODZI W FURIĘ!`
+  : `${enemyName.toUpperCase()} WPADA W SZAŁ!`;
+
 void overlay.offsetWidth;
 overlay.classList.add('active');
-spawnBurst(innerWidth * 0.5, innerHeight * 0.5, '#f43f5e', 75, 1.8);
+spawnBurst(innerWidth * 0.5, innerHeight * 0.5, isBoss ? '#fde047' : '#e879f9', isBoss ? 95 : 55, isBoss ? 2.0 : 1.45);
 clearTimeout(enrageTimer);
-enrageTimer = setTimeout(() => overlay.classList.remove('active'), 2150);
+enrageTimer = setTimeout(() => overlay.classList.remove('active', 'boss-enrage', 'mob-enrage'), 2150);
 }
 
 function showEnemyDefeatBanner(enemyName) {
@@ -1103,8 +1124,14 @@ if (r) html = `<div class="tt-head">${id === 'storm_relic' ? SVG_ICONS.bolt : SV
 }
 } else {
 switch (kind) {
+case 'reroll-hand':
+html = `<div class="tt-head">${SVG_ICONS.reroll}<div><div class="tt-sub">Akcja · 1 EN</div><div class="tt-title">Przerzuć rękę</div></div></div><div class="tt-desc">Odrzuca aktualne karty z ręki do stosu kart odrzuconych i dobiera <strong>4 nowe</strong> (z automatycznym przetasowaniem talii, jeśli braknie kart).</div><div class="tt-formula">Nie resetuje Komba ani ładunku 2.5× · Działa przy blokadzie wroga.</div>`;
+break;
 case 'shop-pack':
-html = `<div class="tt-head">${SVG_ICONS.pack}<div><div class="tt-sub">Sklep</div><div class="tt-title">Pakiet kart (10 złota)</div></div></div><div class="tt-desc">Daje <strong>+5 Max HP</strong>, leczy <strong>+10 HP</strong>, daje <strong>+1 Siły</strong> (max 45) i dodaje <strong>1 losową kartę</strong> do talii.</div>`;
+html = `<div class="tt-head">${SVG_ICONS.pack}<div><div class="tt-sub">Sklep · 10 złota</div><div class="tt-title">Pakiet wzmocnień i karty</div></div></div><ul class="tt-list"><li><strong>+5 Max HP</strong> na stałe</li><li>Leczy <strong>+10 HP</strong> (do nowego maksimum)</li><li><strong>+1 Siły</strong> na walkę (max 45)</li><li>Dodaje <strong>1 losową kartę</strong> do talii</li></ul>`;
+break;
+case 'shop-potion':
+html = `<div class="tt-head">${SVG_ICONS.potion}<div><div class="tt-sub">Sklep · 12 złota</div><div class="tt-title">Mikstura życia i oczyszczenia</div></div></div><ul class="tt-list"><li><strong>+${POTION_MAX_HP_BONUS} Max HP</strong> na stałe</li><li>Leczy <strong>+18 HP</strong></li><li>Zdejmuje <strong>Klątwę</strong> i zeruje <strong>Truciznę</strong> gracza</li></ul>`;
 break;
 case 'lethal-turn': {
 isDanger = true;
@@ -1123,7 +1150,7 @@ case 'best':
 html = `<div class="tt-head">${SVG_ICONS.trophy}<div><div class="tt-sub">Rekord konta</div><div class="tt-title">Najlepsza seria (${bestStreak})</div></div></div><div class="tt-desc">Twój najwyższy wynik serii zapisany lokalnie w przeglądarce.</div><div class="tt-formula">Aktualizuje się automatycznie po każdym zwycięstwie.</div>`;
 break;
 case 'gold':
-html = `<div class="tt-head">${SVG_ICONS.gold}<div><div class="tt-sub">Ekonomia</div><div class="tt-title">Złoto (${game.gold})</div></div></div><div class="tt-desc">Wydajesz w sklepie na Pakiety (10) i Mikstury (12).</div><div class="tt-formula">Nagroda po walce: 14–38+ (bossowie dają +30).</div>`;
+html = `<div class="tt-head">${SVG_ICONS.gold}<div><div class="tt-sub">Ekonomia</div><div class="tt-title">Złoto (${game.gold})</div></div></div><div class="tt-desc">Wydajesz w sklepie na Pakiety (10 złota) i Mikstury (12 złota).</div><div class="tt-formula">Nagroda po walce: 14–38+ (bossowie dają +30).</div>`;
 break;
 case 'relics-lock':
 html = `<div class="tt-head">${SVG_ICONS.poison}<div><div class="tt-sub">Wieża 11–50</div><div class="tt-title">Atuty, artefakty i trucizny</div></div></div><div class="tt-desc">${game.level >= 11 ? 'Aktywne w Wieży — wzmacniają trucizny, tarcze i Kombo 2.5x.' : `Odblokują się na 11. poziomie (brakuje jeszcze ${11 - game.level} poziomów).`}</div><div class="tt-formula">Nowe atuty co 5 lvl · Legendarna Korona Splotu po 35. lvl.</div>`;
@@ -1533,7 +1560,7 @@ lastCardType: raw.lastCardType || null, cardsPlayedThisTurn: Math.max(0, Number(
 function startNewRun(cls) {
 hideStatusTooltip(); setDropdown(null); clearTimeout(victoryTimer); clearTimeout(enrageTimer); clearTimeout(defeatBannerTimer);
 document.body.classList.remove('boss-cinematic-active');
-document.getElementById('enrageBannerOverlay').classList.remove('active');
+document.getElementById('enrageBannerOverlay').classList.remove('active', 'boss-enrage', 'mob-enrage');
 document.getElementById('enemyDefeatBanner').classList.remove('active');
 comboAnimTimers.forEach(clearTimeout); comboAnimTimers = [];
 document.getElementById('enemyBox').classList.remove('defeated');
@@ -1591,7 +1618,7 @@ screenFlash(); spawnSkyLightning(eRect.left + eRect.width * 0.5, eRect.top + 35,
 spawnShockwave(eRect.left + eRect.width * 0.5, eRect.top + 35, '#fb7185', 420, 10);
 spawnBurst(eRect.left + eRect.width * 0.5, eRect.top + 35, '#f43f5e', 72, 1.65);
 shakeEnemyAvatar();
-showEnrageBanner(e.name);
+showEnrageBanner(e.name, Boolean(e.isBoss));
 spawnFloat(eRect.left + eRect.width * 0.5, eRect.top - 10, `FURIA! +${bonusShield} TARCZA`, '#fda4af', 'enemy');
 }
 }
@@ -1820,6 +1847,8 @@ spawnShockwave(ex, ey, '#38bdf8', isBoss ? 480 : 320, 8);
 function onVictory() {
 if (!game) return;
 hideStatusTooltip(); setDropdown(null);
+clearTimeout(enrageTimer);
+document.getElementById('enrageBannerOverlay').classList.remove('active', 'boss-enrage', 'mob-enrage');
 comboAnimTimers.forEach(clearTimeout); comboAnimTimers = [];
 const defeatedName = game.enemy?.name || 'WRÓG';
 const isBoss = Boolean(game.enemy?.isBoss);
@@ -1888,7 +1917,7 @@ game.discard.push(...game.hand.filter(Boolean)); drawHand(4); persistGame(); ren
 setLog(`Poziom ${game.level}: ${game.enemy.name}${extraNote ? ' ' + extraNote : ''}`);
 }
 function buyShopPack() {
-if (game.gold < 10) return setLog('Za mało złota (10).');
+if (game.gold < 10) return setLog('Za mało złota (10 złota).');
 game.gold -= 10;
 game.maxHp += 5;
 game.hp = Math.min(game.maxHp, game.hp + 10);
@@ -1902,7 +1931,7 @@ persistGame();
 render();
 setLog(`Pakiet kupiony: +5 Max HP, +10 HP, +1 Siły oraz karta „${newCard.name}”.`);
 }
-function buyHeal() { if (game.gold < 12) return setLog('Za mało złota (12).'); game.gold -= 12; game.maxHp += POTION_MAX_HP_BONUS; game.hp = Math.min(game.maxHp, game.hp + 18); game.curse = 0; game.playerPoison = 0; triggerEdgeAura('heal-burst', false); playHealSound(0.7); skipHandAnim = true; persistGame(); render(); }
+function buyHeal() { if (game.gold < 12) return setLog('Za mało złota (12 złota).'); game.gold -= 12; game.maxHp += POTION_MAX_HP_BONUS; game.hp = Math.min(game.maxHp, game.hp + 18); game.curse = 0; game.playerPoison = 0; triggerEdgeAura('heal-burst', false); playHealSound(0.7); skipHandAnim = true; persistGame(); render(); }
 function openRewardChoices(title, desc, choices, actionLabel, onAction) {
 hideStatusTooltip(); setDropdown(null);
 document.getElementById('modalTitle').textContent = title; document.getElementById('modalDesc').textContent = desc;
