@@ -907,6 +907,17 @@ playPoisonSound(Math.min(1.5, intensity));
 setTimeout(() => box.classList.remove('poison-glow'), 780);
 }
 
+function triggerGoldRelicGlow(targetId) {
+const box = document.getElementById(targetId);
+if (!box) return;
+box.classList.remove('gold-glow'); void box.offsetWidth; box.classList.add('gold-glow');
+const r = box.getBoundingClientRect();
+const cx = r.left + r.width * 0.5, cy = r.top + r.height * 0.5;
+spawnShockwave(cx, cy, '#fde047', 190, 5.5);
+spawnBurst(cx, cy, '#fef08a', 26, 1.15);
+setTimeout(() => box.classList.remove('gold-glow'), 760);
+}
+
 function triggerCurseLockGlow(targetId, label = 'KLĄTWA') {
 const box = document.getElementById(targetId);
 if (!box) return;
