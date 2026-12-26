@@ -107,7 +107,6 @@ background-size: 46px 46px;
 mask-image: radial-gradient(circle at center, black 35%, transparent 92%);
 }
 
-/* Poświaty krawędziowe ekranu dla różnych stanów */
 .edge-aura { position: fixed; inset: 0; pointer-events: none; z-index: 112; opacity: 0; transition: opacity 0.25s ease; }
 .edge-aura.enrage-persistent { opacity: 1; box-shadow: inset 0 0 110px rgba(220, 38, 38, 0.58), inset 0 0 220px rgba(244, 63, 94, 0.26); animation: edgeEnragePulse 1.4s ease-in-out infinite alternate; }
 .edge-aura.heal-burst { opacity: 1; box-shadow: inset 0 0 120px rgba(16, 185, 129, 0.65); animation: edgeFadeOut 0.85s ease-out forwards; }
@@ -291,11 +290,13 @@ header { position: relative; z-index: 160; padding: 10px 18px; display: flex; fl
 .status-tooltip { display: none; position: fixed; z-index: 360; width: min(345px, calc(100vw - 24px)); padding: 13px 15px; border-radius: 15px; background: #080d1a; border: 1.5px solid #67e8f9; box-shadow: 0 22px 54px rgba(0, 0, 0, 0.96); pointer-events: none; animation: cardIn 0.14s ease both; }
 .status-tooltip.open { display: block; }
 .status-tooltip.danger-tt { border-color: #fb7185; box-shadow: 0 22px 54px rgba(0, 0, 0, 0.96), 0 0 28px rgba(244, 63, 94, 0.45); }
+.status-tooltip.boss-tt { border-color: #fde047; box-shadow: 0 22px 54px rgba(0, 0, 0, 0.96), 0 0 30px rgba(250, 204, 21, 0.5); }
 .tt-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
 .tt-head svg { width: 28px; height: 28px; flex-shrink: 0; }
 .tt-title { font-size: 14px; font-weight: 900; color: #ffffff; }
 .tt-sub { font-size: 10px; color: #67e8f9; font-weight: 900; text-transform: uppercase; letter-spacing: 0.9px; }
 .tt-sub.danger-sub { color: #fda4af; }
+.tt-sub.boss-sub { color: #fde047; }
 .tt-desc { font-size: 12.5px; color: #e2e8f0; line-height: 1.45; }
 .tt-list { margin: 6px 0 0 16px; font-size: 12px; color: #e2e8f0; line-height: 1.45; }
 .tt-list li { margin-bottom: 3px; }
@@ -570,7 +571,7 @@ header.glass { padding: 6px 10px; gap: 6px; }
 <div class="f-info">
 <div class="f-top">
 <div class="f-name" id="uiEnemyName">Strażnik Iskier</div>
-<span class="badge" id="uiEnemyTag" style="display:none;">BOSS</span>
+<span class="badge status-hover" data-tooltip="enemy-boss" id="uiEnemyTag" style="display:none;">BOSS</span>
 <span class="badge enrage status-hover" data-tooltip="enemy-enrage" id="uiEnemyEnrage" style="display:none;">FURIA &lt;40%</span>
 <span class="badge shield status-hover" data-tooltip="enemy-shield" id="uiEnemyShieldBadge">TARCZA 0</span>
 <span class="badge reactive status-hover" data-tooltip="enemy-reactive" id="uiEnemyReactive" style="display:none;">REAKCJA KOMBO</span>
@@ -1157,7 +1158,7 @@ return `<div class="tt-head">${SVG_ICONS.wzmocnienie}<div><div class="tt-sub">Ef
 }
 
 const tooltipEl = document.getElementById('statusTooltip');
-function hideStatusTooltip() { tooltipAnchor = null; tooltipEl.classList.remove('open', 'danger-tt'); tooltipEl.innerHTML = ''; }
+function hideStatusTooltip() { tooltipAnchor = null; tooltipEl.classList.remove('open', 'danger-tt', 'boss-tt'); tooltipEl.innerHTML = ''; }
 function showStatusTooltip(kind, anchorEl, cardIdx = -1) {
 if (isBossCinematicActive() || isEnrageLocked() || activeMenu || !game || !anchorEl || !anchorEl.isConnected) { hideStatusTooltip(); return; }
 const e = game.enemy || {};
@@ -1165,6 +1166,7 @@ const plagueMult = hasRelic('plague_vial') ? 1.5 : 1;
 const mult = comboMultiplier();
 let html = '';
 let isDanger = false;
+let isBoss = false;
 if (kind === 'card' && cardIdx >= 0 && game.hand[cardIdx]) {
 html = cardHoverHtml(game.hand[cardIdx]);
 } else if (kind && kind.startsWith('relic:')) {
@@ -1177,6 +1179,12 @@ if (r) html = `<div class="tt-head">${id === 'storm_relic' ? SVG_ICONS.bolt : SV
 }
 } else {
 switch (kind) {
+case 'enemy-boss': {
+isBoss = true;
+const tierLabel = e.isTower ? 'BOSS WIEŻY' : 'BOSS';
+html = `<div class="tt-head">${SVG_ICONS.trophy}<div><div class="tt-sub boss-sub">Rodzaj przeciwnika · ${tierLabel}</div><div class="tt-title" style="color:#fef08a;">${e.name}</div></div></div><div class="tt-desc" style="color:#fef9c3;">Silniejszy rodzaj przeciwnika: ma <strong>większą ilość HP</strong> oraz zadaje <strong>większą ilość obrażeń (DMG)</strong>.</div><div class="tt-formula" style="border-color:rgba(250,204,21,0.65);color:#fef08a;">HP: ${e.hp}/${e.maxHp} · DMG: ${e.dmg} · Tarcza: ${e.block || 0}</div>`;
+break;
+}
 case 'reroll-hand':
 html = `<div class="tt-head">${SVG_ICONS.reroll}<div><div class="tt-sub">Akcja · 1 EN</div><div class="tt-title">Przerzuć rękę</div></div></div><div class="tt-desc">Odrzuca aktualne karty z ręki do stosu kart odrzuconych i dobiera <strong>4 nowe</strong> (z automatycznym przetasowaniem talii, jeśli braknie kart).</div><div class="tt-formula">Nie resetuje Komba ani ładunku 2.5× · Działa przy blokadzie wroga.</div>`;
 break;
@@ -1239,10 +1247,11 @@ case 'enemy-hp':
 html = `<div class="tt-head">${SVG_ICONS.atak}<div><div class="tt-sub">Przeciwnik</div><div class="tt-title">HP wroga (${e.hp}/${e.maxHp})</div></div></div><div class="tt-desc">Poniżej 40% HP przeciwnik wpada w FURIĘ (-40% HP).</div>`;
 break;
 case 'enemy-reactive':
-html = `<div class="tt-head">${SVG_ICONS.bolt}<div><div class="tt-sub">Mechanika</div><div class="tt-title">Reakcja na kombo (${e.comboThreshold})</div></div></div><div class="tt-desc">Przy wysokim kombo wróg zyskuje +2 DMG.</div>`;
+html = `<div class="tt-head">${SVG_ICONS.bolt}<div><div class="tt-sub">Mechanika</div><div class="tt-title">Reakcja na kombo (${e.comboThreshold})</div></div></div><div class="tt-desc">Przy wysokim kombo wróg zyskuje +2 DMG, a przy 3+ kartach w turze dodaje +4 kary.</div>`;
 break;
 case 'enemy-enrage':
-html = `<div class="tt-head">${SVG_ICONS.atak}<div><div class="tt-sub">Furia &lt;40% HP</div><div class="tt-title">Szał przeciwnika</div></div></div><div class="tt-desc">+30% DMG i -25% otrzymanych obrażeń.</div>`;
+isDanger = true;
+html = `<div class="tt-head">${SVG_ICONS.atak}<div><div class="tt-sub danger-sub">Furia &lt;40% HP</div><div class="tt-title">Szał przeciwnika</div></div></div><div class="tt-desc">+30% DMG, dodatkowa tarcza i -25% otrzymanych obrażeń.</div>`;
 break;
 case 'poison-enemy':
 html = `<div class="tt-head">${SVG_ICONS.poison}<div><div class="tt-sub">Status</div><div class="tt-title">Trucizna na wrogu (${e.poison || 0})</div></div></div><div class="tt-formula">Obrażenia: <strong>-${Math.round((e.poison || 0) * plagueMult)} HP</strong></div>`;
@@ -1259,6 +1268,7 @@ hideStatusTooltip(); return;
 }
 tooltipAnchor = anchorEl;
 tooltipEl.classList.toggle('danger-tt', isDanger);
+tooltipEl.classList.toggle('boss-tt', isBoss);
 tooltipEl.innerHTML = html;
 const r = anchorEl.getBoundingClientRect();
 const w = Math.min(345, innerWidth - 24);
