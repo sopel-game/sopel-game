@@ -129,6 +129,7 @@ mask-image: radial-gradient(circle at center, black 35%, transparent 92%);
 .edge-aura.heal-burst { opacity: 1; box-shadow: inset 0 0 120px rgba(16, 185, 129, 0.65); animation: edgeFadeOut 0.85s ease-out forwards; }
 .edge-aura.curse-burst { opacity: 1; box-shadow: inset 0 0 120px rgba(168, 85, 247, 0.68); animation: edgeFadeOut 0.9s ease-out forwards; }
 .edge-aura.victory-burst { opacity: 1; box-shadow: inset 0 0 150px rgba(250, 204, 21, 0.72), inset 0 0 260px rgba(56, 189, 248, 0.35); animation: edgeFadeOut 1.1s ease-out forwards; }
+.edge-aura.death-burst { opacity: 1; box-shadow: inset 0 0 170px rgba(225, 29, 72, 0.88), inset 0 0 290px rgba(15, 23, 42, 0.95); animation: edgeFadeOut 1.4s ease-out forwards; }
 
 .dropdown-panel,
 .dropdown-panel *,
@@ -165,6 +166,8 @@ cursor: var(--icicle-cursor) !important;
 
 .flash-overlay { position: fixed; inset: 0; pointer-events: none; z-index: 118; opacity: 0; background: radial-gradient(circle at 55% 32%, rgba(255, 255, 255, 0.72), rgba(103, 232, 249, 0.38) 42%, rgba(168, 85, 247, 0.22) 70%, transparent 92%); }
 .flash-overlay.go { animation: screenFlash 0.56s ease-out; }
+.flash-overlay.death-go { background: radial-gradient(circle at 50% 45%, rgba(244, 63, 94, 0.65), rgba(127, 29, 29, 0.45) 48%, rgba(4, 6, 13, 0.85) 88%); animation: screenFlash 0.85s ease-out; }
+
 .floating-layer { position: fixed; inset: 0; pointer-events: none; z-index: 130; overflow: hidden; }
 .float-num { position: absolute; font-weight: 950; font-size: 24px; text-shadow: 0 2px 0 #04060d, 0 0 18px rgba(0, 0, 0, 0.98); animation: floatUp 1.55s cubic-bezier(0.16, 1, 0.3, 1) forwards; transform: translate(-50%, -50%); white-space: nowrap; }
 .float-num.defeat-hop {
@@ -201,6 +204,10 @@ cursor: var(--icicle-cursor) !important;
 
 .boss-cinematic { position: fixed; inset: 0; z-index: 420; pointer-events: none; display: none; place-items: center; background: radial-gradient(circle, rgba(245, 158, 11, 0.36), rgba(4, 7, 13, 0.97)); backdrop-filter: blur(8px); }
 .boss-cinematic.active { display: grid; animation: cinemaFade 2.1s ease forwards; }
+.boss-cinematic.death-mode { background: radial-gradient(circle, rgba(190, 18, 60, 0.42), rgba(4, 4, 10, 0.98)); }
+.boss-cinematic.death-mode .boss-banner { border-color: rgba(251, 113, 133, 0.95); box-shadow: 0 0 120px rgba(225, 29, 72, 0.72), 0 0 210px rgba(15, 23, 42, 0.85); }
+.boss-cinematic.death-mode .boss-banner small { color: #fda4af; }
+.boss-cinematic.death-mode .boss-banner h2 { background: linear-gradient(90deg, #fff1f2, #fb7185, #9f1239); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
 .boss-banner { position: relative; text-align: center; padding: 32px 52px; border-radius: 26px; background: rgba(15, 23, 42, 0.98); border: 2px solid rgba(251, 191, 36, 0.95); box-shadow: 0 0 120px rgba(245, 158, 11, 0.68), 0 0 210px rgba(56, 189, 248, 0.32); animation: bannerPop 0.6s cubic-bezier(0.16, 1, 0.3, 1) both; }
 .boss-sword { width: 84px; height: 84px; margin: 0 auto 10px; display: grid; place-items: center; filter: drop-shadow(0 0 28px rgba(254, 240, 138, 1)); animation: swordSlam 0.72s cubic-bezier(0.16, 1, 0.3, 1) both; }
 .boss-sword svg { width: 80px; height: 80px; display: block; }
@@ -308,6 +315,7 @@ header { position: relative; z-index: 160; padding: 10px 18px; display: flex; fl
 .fighter.player-box.cursed { border-color: rgba(192, 132, 252, 0.88); box-shadow: 0 0 24px rgba(168, 85, 247, 0.22); }
 .fighter.player-box.lethal-danger { border-color: #fb7185; box-shadow: 0 0 32px rgba(244, 63, 94, 0.45), inset 0 0 18px rgba(244, 63, 94, 0.16); }
 .fighter.player-box.hit { animation: playerHitPulse 0.36s ease; border-color: #7dd3fc; }
+.fighter.player-box.defeated { animation: playerCollapse 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards; border-color: #f43f5e; box-shadow: 0 0 42px rgba(225, 29, 72, 0.78); }
 .fighter.boss { border-color: rgba(251, 191, 36, 0.88); box-shadow: 0 0 30px rgba(245, 158, 11, 0.2); }
 .fighter.enraged { border-color: #fb7185; box-shadow: 0 0 34px rgba(244, 63, 94, 0.38); animation: enragePulse 1.15s ease-in-out infinite; }
 .fighter.enemy-box.hit { border-color: #fb7185; box-shadow: 0 0 34px rgba(244, 63, 94, 0.55), inset 0 0 20px rgba(254, 240, 138, 0.28); }
@@ -498,6 +506,7 @@ button.danger { background: linear-gradient(135deg, #be123c, #881337); border-co
 @keyframes pulseDot { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.3); } }
 @keyframes screenFlash { 0% { opacity: 0.92; } 100% { opacity: 0; } }
 @keyframes playerHitPulse { 0% { transform: scale(1); } 50% { transform: scale(0.985); } 100% { transform: scale(1); } }
+@keyframes playerCollapse { 0% { transform: scale(1); filter: grayscale(0); opacity: 1; } 30% { transform: translateX(-8px) scale(1.03); filter: saturate(1.8) brightness(1.3); } 65% { transform: translateY(10px) rotate(-4deg) scale(0.88); filter: grayscale(0.75) contrast(1.2); opacity: 0.65; } 100% { transform: translateY(20px) rotate(-9deg) scale(0.72); filter: grayscale(1) brightness(0.45); opacity: 0.25; } }
 @keyframes healPulse { 0% { transform: scale(1); box-shadow: 0 0 24px rgba(16, 185, 129, 0.25); } 45% { transform: scale(1.03); box-shadow: 0 0 42px rgba(52, 211, 153, 0.75); } 100% { transform: scale(1); } }
 @keyframes enragePulse { 0%, 100% { box-shadow: 0 0 30px rgba(244, 63, 94, 0.32); } 50% { box-shadow: 0 0 48px rgba(244, 63, 94, 0.72); } }
 @keyframes bossCollapse { 0% { transform: scale(1); opacity: 1; } 35% { transform: scale(1.12); filter: brightness(2.4); } 100% { transform: scale(0.45) rotate(-8deg); opacity: 0; } }
@@ -612,7 +621,7 @@ header.glass { padding: 6px 10px; gap: 6px; }
 </div>
 <div class="header-actions">
 <button type="button" class="icon-btn" onclick="openSettings()" title="Opcje" aria-label="Opcje"><span class="btn-ico" id="icoSettingsHeader"></span></button>
-<button type="button" class="icon-btn" onclick="openClassModal(false)" title="Zmień ścieżkę / Nowa gra" aria-label="Zmień ścieżkę / Nowa gra"><span class="btn-ico" id="icoResetHeader"></span></button>
+<button type="button" class="icon-btn" onclick="openClassModal(false, true)" title="Zmień ścieżkę / Nowa gra" aria-label="Zmień ścieżkę / Nowa gra"><span class="btn-ico" id="icoResetHeader"></span></button>
 </div>
 </header>
 
@@ -696,7 +705,7 @@ header.glass { padding: 6px 10px; gap: 6px; }
 <button onclick="openSettings()"><span class="btn-ico" id="icoSettings"></span>Opcje</button>
 </div>
 <div class="btn-row">
-<button onclick="openClassModal(false)"><span class="btn-ico" id="icoReset"></span>Zmień ścieżkę / Nowa gra</button>
+<button onclick="openClassModal(false, true)"><span class="btn-ico" id="icoReset"></span>Zmień ścieżkę / Nowa gra</button>
 </div>
 </section>
 
@@ -735,7 +744,7 @@ header.glass { padding: 6px 10px; gap: 6px; }
 <button id="classCancelBtn" onclick="cancelClassModal()">Wyjdź</button>
 </div>
 <div class="choices" id="classChoices"></div>
-<div class="btn-row"><button onclick="cancelClassModal()">Anuluj / Wróć do gry</button></div>
+<div class="btn-row"><button id="classCancelBottomBtn" onclick="cancelClassModal()">Anuluj / Wróć do gry</button></div>
 </div>
 </div>
 
@@ -919,8 +928,10 @@ let bestStreak = Number(safeStorageGet(BEST_KEY) || 0);
 if (!Number.isFinite(bestStreak) || bestStreak < 0) bestStreak = 0;
 let game = null;
 let audioCtx = null, masterGain = null, noiseBuffer = null, reverbNode = null, reverbWet = null, userGestureUnlocked = false, audioBroken = false;
-let victoryTimer = null, enrageTimer = null, comboAnimTimers = [], activeMenu = null, panelFilterQuery = '', skipHandAnim = false, handDealToken = 0, tooltipAnchor = null, lastPlayerBlock = 0;
+let victoryTimer = null, deathTimer = null, enrageTimer = null, comboAnimTimers = [], activeMenu = null, panelFilterQuery = '', skipHandAnim = false, handDealToken = 0, tooltipAnchor = null, lastPlayerBlock = 0;
 let enemyDefeated = false;
+let playerDefeated = false;
+let classModalAllowCancel = true;
 let victoryTriggered = false;
 let comboSequenceActive = false;
 let pendingEnrageBanner = null;
@@ -944,10 +955,12 @@ setElHtml('icoGold', SVG_ICONS.gold);
 function isBossCinematicActive() { return document.body.classList.contains('boss-cinematic-active'); }
 function isEnrageLocked() { return document.body.classList.contains('enrage-lock-active'); }
 function isActionLockedByBanner() { return Boolean(isEnrageLocked() || isBossCinematicActive() || comboSequenceActive); }
+function isPlayerDead() { return Boolean(playerDefeated || !game || (game.hp ?? 0) <= 0); }
 
 function forceUnlockUi() {
   clearTimeout(enrageTimer);
   clearTimeout(victoryTimer);
+  clearTimeout(deathTimer);
   if (Array.isArray(comboAnimTimers)) {
     comboAnimTimers.forEach(t => { try { clearTimeout(t); } catch {} });
     comboAnimTimers = [];
@@ -960,7 +973,7 @@ function forceUnlockUi() {
   const overlay = byId('enrageBannerOverlay');
   if (overlay) overlay.classList.remove('active', 'boss-enrage', 'mob-enrage', 'suppressed');
   const cin = byId('bossCinematic');
-  if (cin) cin.classList.remove('active');
+  if (cin) cin.classList.remove('active', 'death-mode');
   if (typeof render === 'function' && game) render();
 }
 
@@ -986,6 +999,7 @@ document.addEventListener('keydown', (e) => {
         return;
       }
       if (isAnyModalOpen()) {
+        if (byId('classModal')?.classList.contains('open') && !classModalAllowCancel) return;
         ['rewardModal', 'classModal', 'settingsModal'].forEach(closeModal);
         return;
       }
@@ -1021,7 +1035,7 @@ if (!game?.enemy?.enraged || enemyDefeated) aura.classList.remove(mode);
 function syncPersistentEnrageAura() {
 const aura = byId('edgeAura');
 if (!aura) return;
-if (settings.fx && !enemyDefeated && game?.enemy?.enraged && game.enemy.hp > 0 && !isBossCinematicActive()) {
+if (settings.fx && !enemyDefeated && !playerDefeated && game?.enemy?.enraged && game.enemy.hp > 0 && !isBossCinematicActive()) {
 aura.classList.add('enrage-persistent');
 } else {
 aura.classList.remove('enrage-persistent');
@@ -1127,7 +1141,7 @@ if (typeof render === 'function' && game) render();
 function showEnrageBanner(enemyName, isBoss = false) {
 const enemyBox = byId('enemyBox');
 const overlay = byId('enrageBannerOverlay');
-if (!overlay || isBossCinematicActive() || activeMenu || enemyDefeated) return;
+if (!overlay || isBossCinematicActive() || activeMenu || enemyDefeated || playerDefeated) return;
 if (!game?.enemy || game.enemy.hp <= 0 || enemyBox?.classList.contains('defeated')) return;
 if (comboSequenceActive) {
 pendingEnrageBanner = { enemyName, isBoss: Boolean(isBoss) };
@@ -1140,7 +1154,7 @@ syncPersistentEnrageAura();
 overlay.classList.remove('boss-enrage', 'mob-enrage', 'active');
 overlay.classList.add(isBoss ? 'boss-enrage' : 'mob-enrage');
 
-setElText('enrageBannerSub', isBoss ? '⚡ PRZECIĄŻENIE BOSSA · FURIA' : '🔥 SZAŁ WROGA · PRZYSPIESZENIE');
+setElText('enrageBannerSub', isBoss ? '⚡ PRZECIĄŻENIE BOSSOWE · FURIA' : '🔥 SZAŁ WROGA · PRZYSPIESZENIE');
 setElText('enrageBannerTitle', isBoss ? `BOSS ${enemyName.toUpperCase()} WCHODZI W FURIĘ!` : `${enemyName.toUpperCase()} WPADA W SZAŁ!`);
 
 document.body.classList.add('enrage-lock-active');
@@ -1159,7 +1173,7 @@ clearEnrageLock();
 function flushPendingEnrageBanner() {
 const pending = pendingEnrageBanner;
 pendingEnrageBanner = null;
-if (!pending || comboSequenceActive || enemyDefeated || isBossCinematicActive() || activeMenu) return;
+if (!pending || comboSequenceActive || enemyDefeated || playerDefeated || isBossCinematicActive() || activeMenu) return;
 if (!game?.enemy || game.enemy.hp <= 0) return;
 showEnrageBanner(pending.enemyName, pending.isBoss);
 }
@@ -1361,6 +1375,23 @@ const base = 150 + idx * 95 + Math.random() * 45;
 osc.frequency.setValueAtTime(base, now + dt); osc.frequency.exponentialRampToValueAtTime(base * 2.2, now + dt + 0.14);
 const g = ctx.createGain(); g.gain.setValueAtTime(0.001, now + dt); g.gain.linearRampToValueAtTime(0.14 * intensity, now + dt + 0.02); g.gain.exponentialRampToValueAtTime(0.001, now + dt + 0.18);
 osc.connect(g); routeAudio(ctx, g, 0.35); osc.start(now + dt); osc.stop(now + dt + 0.2);
+});
+});
+}
+
+function playDeathSound() {
+safeAudioRun((ctx, now) => {
+[220, 165, 110, 62].forEach((freq, i) => {
+const start = now + i * 0.11;
+const osc = ctx.createOscillator();
+osc.type = i < 2 ? 'sawtooth' : 'triangle';
+osc.frequency.setValueAtTime(freq, start);
+osc.frequency.exponentialRampToValueAtTime(Math.max(28, freq * 0.55), start + 0.36);
+const g = ctx.createGain();
+g.gain.setValueAtTime(0.001, start);
+g.gain.linearRampToValueAtTime(0.26, start + 0.03);
+g.gain.exponentialRampToValueAtTime(0.001, start + 0.42);
+osc.connect(g); routeAudio(ctx, g, 0.55); osc.start(start); osc.stop(start + 0.44);
 });
 });
 }
@@ -1692,7 +1723,12 @@ spawnBurst(x, targetY, '#7dd3fc', 38, power * 1.15);
 }
 if (withSound) playThunderSound(0.9 * Math.min(1.25, power));
 }
-function screenFlash() { if (!settings.fx || isBossCinematicActive() || activeMenu) return; const el = byId('flashOverlay'); if (!el) return; el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); }
+function screenFlash(death = false) {
+if (!settings.fx || isBossCinematicActive() || activeMenu) return;
+const el = byId('flashOverlay'); if (!el) return;
+el.classList.remove('go', 'death-go'); void el.offsetWidth;
+el.classList.add(death ? 'death-go' : 'go');
+}
 function spawnFloat(x, y, text, color = '#f8fafc', lane = 'enemy') {
 const floatLayer = byId('floatLayer');
 if (!floatLayer || !settings.fx || isBossCinematicActive() || isEnrageLocked() || activeMenu) return;
@@ -1805,18 +1841,26 @@ byId('settingsModal')?.classList.add('open');
 }
 function closeModal(id) { hideStatusTooltip(); byId(id)?.classList.remove('open'); if (id === 'rewardModal') setElHtml('modalExtraButtons', ''); }
 function cancelClassModal() {
+if (!classModalAllowCancel || isPlayerDead()) return;
 closeModal('classModal');
 forceUnlockUi();
 if (!game) {
 const saved = safeStorageGet(SAVE_KEY);
 if (saved) { try { game = normalizeGameState(JSON.parse(saved)); } catch { game = null; } }
-if (game) { render(); setLog('Anulowano zmianę ścieżki — przywrócono zapisany run.'); }
+if (game && game.hp > 0) { playerDefeated = false; render(); setLog('Anulowano zmianę ścieżki — przywrócono zapisany run.'); }
 }
 }
-function openClassModal(force = false) {
+function openClassModal(force = false, allowCancel = true) {
 if (isActionLockedByBanner()) forceUnlockUi();
 hideStatusTooltip(); setDropdown(null);
 if (force) safeStorageRemove(SAVE_KEY);
+const mustPick = Boolean(force || isPlayerDead());
+classModalAllowCancel = mustPick ? false : Boolean(allowCancel);
+[byId('classCancelBtn'), byId('classCancelBottomBtn')].forEach(btn => {
+if (!btn) return;
+btn.disabled = !classModalAllowCancel;
+btn.style.display = classModalAllowCancel ? '' : 'none';
+});
 const box = byId('classChoices');
 if (!box) return;
 box.innerHTML = '';
@@ -1889,8 +1933,9 @@ lastCardType: raw.lastCardType || null, cardsPlayedThisTurn: Math.max(0, Number(
 function startNewRun(cls) {
 if (!cls) return;
 hideStatusTooltip(); setDropdown(null); forceUnlockUi(); stopScreenShake();
-enemyDefeated = false; victoryTriggered = false;
+enemyDefeated = false; playerDefeated = false; victoryTriggered = false;
 byId('enemyBox')?.classList.remove('defeated');
+byId('playerBox')?.classList.remove('defeated');
 lastPlayerBlock = 0;
 game = {
 classId: cls.id, className: cls.name, level: 1, streak: 0, gold: 14,
@@ -1945,7 +1990,7 @@ if (game.relics.includes(id)) return true;
 return game.relics.includes(LEGENDARY_RELIC.id) && RELIC_POOL.some(r => r.id === id);
 }
 function checkEnemyEnrage(rawLeftover = 0) {
-const e = game?.enemy; if (!e || enemyDefeated || e.hp <= 0 || e.enraged) return;
+const e = game?.enemy; if (!e || enemyDefeated || playerDefeated || e.hp <= 0 || e.enraged) return;
 if (rawLeftover > 0 && e.hp <= rawLeftover) return;
 if (e.hp / Math.max(1, e.maxHp) < 0.4) {
 e.enraged = true;
@@ -2024,7 +2069,7 @@ comboAnimTimers.push(t1, t2);
 }
 
 function openFinisherModal() {
-if (isActionLockedByBanner()) return;
+if (isActionLockedByBanner() || isPlayerDead()) return;
 hideStatusTooltip(); setDropdown(null);
 if (!game || (game.finisherCharge || 0) < FINISHER_NEEDED) return;
 const base = maxHandBaseValue(), boosted = Math.round(base * FINISHER_MULT);
@@ -2046,7 +2091,7 @@ if (card.str) return { label: `+${card.str} SIŁA`, boosted: false };
 return { label: 'EFEKT', boosted: false };
 }
 function playCard(idx) {
-if (!game || enemyDefeated || isActionLockedByBanner()) return;
+if (!game || enemyDefeated || isPlayerDead() || isActionLockedByBanner()) return;
 hideStatusTooltip(); setDropdown(null);
 const card = game.hand[idx];
 if (!card || game.energy < card.cost || (game.lockedCardId && card.id === game.lockedCardId)) return;
@@ -2113,7 +2158,7 @@ recycleCardIntoSlot();
 if (game.enemy.hp <= 0) { onVictory(); return; }
 persistGame(); render();
 }
-function rerollHand() { if (!game || isActionLockedByBanner() || game.energy < 1 || game.enemy.hp <= 0) return; game.energy -= 1; game.discard.push(...game.hand.filter(Boolean)); drawHand(4); persistGame(); render(); }
+function rerollHand() { if (!game || isPlayerDead() || isActionLockedByBanner() || game.energy < 1 || game.enemy.hp <= 0) return; game.energy -= 1; game.discard.push(...game.hand.filter(Boolean)); drawHand(4); persistGame(); render(); }
 
 function predictEndTurnDeath() {
 const e = game?.enemy;
@@ -2133,7 +2178,7 @@ return { willDie: simHp <= 0, dmgTaken: enemyDmg + poisonDmg, enemyDmg, poisonDm
 }
 
 function requestEndTurn() {
-if (!game || isActionLockedByBanner() || game.enemy.hp <= 0 || game.hp <= 0) return;
+if (!game || isPlayerDead() || isActionLockedByBanner() || game.enemy.hp <= 0) return;
 const pred = predictEndTurnDeath();
 if (pred.willDie) {
 const parts = [];
@@ -2146,8 +2191,49 @@ return;
 }
 endTurn();
 }
+
+function playPlayerDeathAnimation(levelReached, onDone) {
+playerDefeated = true;
+stopScreenShake();
+hideStatusTooltip();
+setDropdown(null);
+clearEnrageLock();
+byId('enrageBannerOverlay')?.classList.add('suppressed');
+syncPersistentEnrageAura();
+
+const pBox = byId('playerBox');
+pBox?.classList.add('defeated');
+triggerEdgeAura('death-burst', false);
+screenFlash(true);
+playDeathSound();
+
+const pRect = pBox?.getBoundingClientRect();
+if (pRect && settings.fx) {
+const px = pRect.left + pRect.width * 0.5;
+const py = pRect.top + pRect.height * 0.5;
+spawnShockwave(px, py, '#f43f5e', 340, 8);
+spawnBurst(px, py, '#fda4af', 64, 1.5);
+spawnFloat(px, pRect.top - 8, 'ZGON', '#fda4af', 'player');
+}
+
+document.body.classList.add('boss-cinematic-active');
+const cin = byId('bossCinematic');
+cin?.classList.add('death-mode');
+setElHtml('bossSwordIcon', SVG_ICONS.skull);
+setElText('bossBannerSub', `Poziom ${levelReached} · Koniec wyprawy`);
+setElText('bossBannerTitle', 'GRACZ UMIERA');
+if (cin) { cin.classList.remove('active'); void cin.offsetWidth; cin.classList.add('active'); }
+
+clearTimeout(deathTimer);
+deathTimer = setTimeout(() => {
+cin?.classList.remove('active', 'death-mode');
+document.body.classList.remove('boss-cinematic-active');
+onDone();
+}, 1850);
+}
+
 function endTurn() {
-if (!game || game.enemy.hp <= 0 || game.hp <= 0) return;
+if (!game || playerDefeated || game.enemy.hp <= 0 || game.hp <= 0) return;
 const plagueMult = hasRelic('plague_vial') ? 1.5 : 1;
 if ((game.enemy.poison || 0) > 0) {
 const pDmg = Math.round(game.enemy.poison * plagueMult);
@@ -2182,7 +2268,15 @@ if (game.enemy.hp <= 0) { onVictory(); return; }
 }
 if (game.regen > 0 && game.hp > 0) { game.hp = Math.min(game.maxHp, game.hp + game.regen); triggerEdgeAura('heal-burst', false); playHealSound(0.45); }
 if (game.enemy.hp <= 0) { onVictory(); return; }
-if (game.hp <= 0) { safeStorageRemove(SAVE_KEY); openRewardChoices('Koniec wyprawy', `Poległeś na poziomie ${game.level}.`, [], 'Nowa wyprawa', () => { closeModal('rewardModal'); openClassModal(true); }); render(); return; }
+if (game.hp <= 0) {
+const deadLevel = game.level;
+safeStorageRemove(SAVE_KEY);
+render();
+playPlayerDeathAnimation(deadLevel, () => {
+openRewardChoices('Koniec wyprawy', `Poległeś na poziomie ${deadLevel}.`, [], 'Nowa wyprawa', () => { closeModal('rewardModal'); openClassModal(true, false); });
+});
+return;
+}
 if (!game.enemy.keepsShield) game.enemy.block = 0;
 game.block = hasRelic('iron_crown') ? 8 : 0;
 if (hasRelic('iron_crown')) { game.strength = Math.min(45, game.strength + 1); triggerGoldRelicGlow('playerBox'); }
@@ -2250,7 +2344,7 @@ cb();
 }
 
 function onVictory() {
-if (!game || victoryTriggered) return;
+if (!game || victoryTriggered || playerDefeated) return;
 victoryTriggered = true;
 enemyDefeated = true;
 comboSequenceActive = false;
@@ -2286,7 +2380,7 @@ if (!game) return;
 game.completed50 = true; persistGame();
 screenFlash();
 spawnSkyLightning(innerWidth * 0.5, innerHeight * 0.35, '#fde047', 1.7, true, false);
-openRewardChoices('WIELKI FINAŁ', '', [], 'Zagraj od nowa', () => { closeModal('rewardModal'); openClassModal(true); });
+openRewardChoices('WIELKI FINAŁ', '', [], 'Zagraj od nowa', () => { closeModal('rewardModal'); openClassModal(true, false); });
 setElHtml('modalDesc', `
 <div class="ending-wow">
 <div class="ending-wow-title">SUWEREN POKONANY!</div>
@@ -2310,8 +2404,8 @@ advanceToLevel(nextLevel);
 }
 function advanceToLevel(nextLevel, extraNote = '') {
 if (!game) return;
-closeModal('rewardModal'); byId('enemyBox')?.classList.remove('defeated');
-enemyDefeated = false; victoryTriggered = false; comboSequenceActive = false; pendingEnrageBanner = null;
+closeModal('rewardModal'); byId('enemyBox')?.classList.remove('defeated'); byId('playerBox')?.classList.remove('defeated');
+enemyDefeated = false; playerDefeated = false; victoryTriggered = false; comboSequenceActive = false; pendingEnrageBanner = null;
 stopScreenShake();
 byId('enrageBannerOverlay')?.classList.remove('suppressed');
 game.level = Math.min(MAX_LEVEL, nextLevel);
@@ -2323,7 +2417,7 @@ game.discard.push(...game.hand.filter(Boolean)); drawHand(4); persistGame(); ren
 setLog(`Poziom ${game.level}: ${game.enemy.name}${extraNote ? ' ' + extraNote : ''}`);
 }
 function buyShopPack() {
-if (!game || isActionLockedByBanner()) return;
+if (!game || isPlayerDead() || isActionLockedByBanner()) return;
 if (game.gold < 10) return setLog('Za mało złota (10 złota).');
 game.gold -= 10;
 game.maxHp += 5;
@@ -2338,7 +2432,7 @@ persistGame();
 render();
 setLog(`Pakiet kupiony: +5 Max HP, +10 HP, +1 Siły oraz karta „${newCard.name}”.`);
 }
-function buyHeal() { if (!game || isActionLockedByBanner()) return; if (game.gold < 12) return setLog('Za mało złota (12 złota).'); game.gold -= 12; game.maxHp += POTION_MAX_HP_BONUS; game.hp = Math.min(game.maxHp, game.hp + 18); game.curse = 0; game.playerPoison = 0; triggerEdgeAura('heal-burst', false); playHealSound(0.7); skipHandAnim = true; persistGame(); render(); }
+function buyHeal() { if (!game || isPlayerDead() || isActionLockedByBanner()) return; if (game.gold < 12) return setLog('Za mało złota (12 złota).'); game.gold -= 12; game.maxHp += POTION_MAX_HP_BONUS; game.hp = Math.min(game.maxHp, game.hp + 18); game.curse = 0; game.playerPoison = 0; triggerEdgeAura('heal-burst', false); playHealSound(0.7); skipHandAnim = true; persistGame(); render(); }
 function openRewardChoices(title, desc, choices, actionLabel, onAction) {
 hideStatusTooltip(); setDropdown(null);
 setElText('modalTitle', title); setElText('modalDesc', desc);
@@ -2363,7 +2457,8 @@ function setLog(msg) { setElText('logText', msg); }
 function render() {
 if (!game) return;
 hideStatusTooltip();
-const bannerLock = isActionLockedByBanner();
+const deadLock = isPlayerDead();
+const bannerLock = isActionLockedByBanner() || deadLock;
 const isTower = game.level >= 11;
 document.body.classList.toggle('tower-mode', isTower);
 setElText('uiZone', isTower ? 'Wieża (11–50)' : 'Szlak (1–10)');
@@ -2387,10 +2482,11 @@ if (pBox) {
 pBox.classList.toggle('cursed', game.curse > 0);
 pBox.classList.toggle('shielded', (game.block || 0) > 0);
 pBox.classList.toggle('lethal-danger', Boolean(lethalPred.willDie));
+pBox.classList.toggle('defeated', deadLock);
 }
 const skullEl = byId('uiLethalSkull');
 if (skullEl) skullEl.style.display = lethalPred.willDie ? 'inline-flex' : 'none';
-if ((game.block || 0) > lastPlayerBlock) triggerShieldAura(game.block - lastPlayerBlock);
+if (!deadLock && (game.block || 0) > lastPlayerBlock) triggerShieldAura(game.block - lastPlayerBlock);
 lastPlayerBlock = game.block || 0;
 
 const playerMaxHp = Math.max(1, game.maxHp || 1);
@@ -2426,74 +2522,81 @@ const eReact = byId('uiEnemyReactive');
 if (eReact) eReact.style.display = e.reactive ? 'inline-block' : 'none';
 const ePoison = byId('uiEnemyPoison');
 if (ePoison) { ePoison.style.display = (e.poison || 0) > 0 ? 'inline-flex' : 'none'; ePoison.textContent = `TRUCIZNA ${e.poison || 0}`; }
-setElText('uiEnemyHp', e.hp ?? 0); setElText('uiEnemyMaxHp', enemyMaxHp);
+setElText('uiIntent', `Zamiar: Cios ${e.dmg || 0}`);
+setElText('uiEnemyHp', e.hp || 0);
+setElText('uiEnemyMaxHp', enemyMaxHp);
 setElText('uiEnemyBlock', e.block || 0);
-setElText('uiIntent', `Zamiar: Cios ${e.dmg || 0} · Tarcza ${e.block || 0}`);
-setElText('uiDeckCount', game.deck.length + game.discard.length);
+setElText('uiDeckCount', (game.deck?.length || 0) + (game.discard?.length || 0));
+setElText('uiEnemyDesc', e.desc || '');
 const pBar = byId('playerHpBar');
 if (pBar) pBar.style.width = `${Math.max(0, Math.min(100, (game.hp / playerMaxHp) * 100))}%`;
 const eBar = byId('enemyHpBar');
 if (eBar) eBar.style.width = `${Math.max(0, Math.min(100, ((e.hp || 0) / enemyMaxHp) * 100))}%`;
-setElText('uiEnemyDesc', e.desc || e.role || '');
-syncPersistentEnrageAura();
 
-const charge = Math.min(FINISHER_NEEDED, game.finisherCharge || 0), ready = charge >= FINISHER_NEEDED;
-const baseVal = maxHandBaseValue(), boostedVal = Math.round(baseVal * FINISHER_MULT);
-document.querySelector('.finisher-bar-wrap')?.classList.toggle('ready-glow', ready);
+const charge = game.finisherCharge || 0, ready = charge >= FINISHER_NEEDED, base = maxHandBaseValue();
+setElText('uiFinisherStatus', `${charge} / ${FINISHER_NEEDED} kombo · baza: ${base} (×2.5 = ${Math.round(base * FINISHER_MULT)})`);
 const fFill = byId('finisherFill');
 if (fFill) fFill.style.width = `${(charge / FINISHER_NEEDED) * 100}%`;
-setElText('uiFinisherStatus', `${charge} / ${FINISHER_NEEDED} · baza z ręki: ${baseVal} (2.5× = ${boostedVal})`);
+const fNote = byId('finisherReadyNote');
+if (fNote) { fNote.textContent = ready ? `GOTOWE: ${Math.round(base * FINISHER_MULT)}!` : `Kombo: ${charge}/${FINISHER_NEEDED}`; fNote.classList.toggle('ready', ready); }
 const fBtn = byId('finisherBtn');
-if (fBtn) {
-fBtn.disabled = !ready || bannerLock; fBtn.classList.toggle('finisher-ready', ready && !bannerLock);
-fBtn.innerHTML = ready ? `<span class="btn-ico">${SVG_ICONS.finisher}</span>Odpal Kombo 2.5x (${boostedVal})` : `<span class="btn-ico">${SVG_ICONS.finisher}</span>Kombo 2.5x (ładuje się)`;
-}
-setElText('finisherReadyNote', ready ? 'Kombo 2.5x GOTOWE!' : `Kombo: ${charge}/${FINISHER_NEEDED}`);
-
-if (byId('endTurnBtn')) byId('endTurnBtn').disabled = bannerLock;
-if (byId('rerollBtn')) byId('rerollBtn').disabled = bannerLock || game.energy < 1;
-if (byId('shopPackBtn')) byId('shopPackBtn').disabled = bannerLock || game.gold < 10;
-if (byId('shopPotionBtn')) byId('shopPotionBtn').disabled = bannerLock || game.gold < 12;
+if (fBtn) { fBtn.disabled = !ready || bannerLock; fBtn.classList.toggle('finisher-ready', ready && !bannerLock); }
+byId('finisherBarWrap')?.classList.toggle('ready-glow', ready);
 
 const mult = comboMultiplier();
-byId('comboHud')?.classList.toggle('hot', game.combo >= 2 || ready);
 setElText('comboHudVal', `${game.combo} · x${mult.toFixed(2)}`);
 setElText('comboHudSub', `Ładunek: ${charge}/${FINISHER_NEEDED}`);
-setElText('synergyText', `Synergia: ${CLASSES.find(c => c.id === game.classId)?.perk || '-'}`);
+byId('comboHud')?.classList.toggle('hot', game.combo >= 3 || ready);
+setElText('synergyText', `Synergia: ${hasLegendaryCrown() ? 'Korona Splotu (wszystkie bonusy + trudniejsi wrogowie) · ' : ''}Zagrano w turze: ${game.cardsPlayedThisTurn}`);
+
+const endTurnBtn = byId('endTurnBtn');
+if (endTurnBtn) endTurnBtn.disabled = bannerLock;
+const rerollBtn = byId('rerollBtn');
+if (rerollBtn) rerollBtn.disabled = bannerLock || game.energy < 1;
+const packBtn = byId('shopPackBtn');
+if (packBtn) packBtn.disabled = bannerLock || game.gold < 10;
+const potionBtn = byId('shopPotionBtn');
+if (potionBtn) potionBtn.disabled = bannerLock || game.gold < 12;
 
 const handEl = byId('hand');
 if (handEl) {
-const visibleCards = game.hand.filter(Boolean).length;
-handEl.classList.toggle('compact-fan', visibleCards > 4);
-const shouldDeal = !skipHandAnim && handEl.dataset.dealToken !== String(handDealToken);
-skipHandAnim = false; handEl.dataset.dealToken = String(handDealToken);
-
-handEl.innerHTML = game.hand.map((c, i) => {
-if (!c) return `<div class="card-slot-empty" aria-hidden="true"></div>`;
-const isLocked = game.lockedCardId && c.id === game.lockedCardId;
-const noEnergy = game.energy < c.cost;
-const disabled = noEnergy || isLocked || bannerLock;
-const prev = cardPreview(c);
-const delayStyle = shouldDeal ? `style="--deal-delay:${i * 65}ms"` : '';
-return `
-<button class="card status-hover ${shouldDeal ? 'deal-in' : ''} ${isLocked ? 'locked' : ''} ${noEnergy ? 'no-energy' : ''}" ${delayStyle} data-tooltip="card" data-card-idx="${i}" data-type="${c.type}" ${disabled ? 'disabled' : ''} onclick="playCard(${i})">
-<div class="card-top"><span class="tag">${isLocked ? 'ZABLOKOWANA' : c.type}</span><span class="cost">${c.cost}</span></div>
-<div class="card-art">${SVG_ICONS[c.type] || ''}<span class="preview-pill ${prev.boosted ? 'boosted' : ''}">${prev.label}</span></div>
-<div class="card-title">${c.name}</div>
-<div class="card-desc">${c.desc}</div>
-</button>
-`;
-}).join('');
+const slots = game.hand || [];
+handEl.classList.toggle('compact-fan', slots.length > 4);
+const frag = document.createDocumentFragment();
+const animateDeal = !skipHandAnim;
+slots.forEach((card, i) => {
+if (!card) { const empty = document.createElement('div'); empty.className = 'card-slot-empty'; frag.appendChild(empty); return; }
+const noEnergy = game.energy < card.cost, isLocked = Boolean(game.lockedCardId && card.id === game.lockedCardId), disabled = noEnergy || isLocked || bannerLock;
+const prev = cardPreview(card);
+const b = document.createElement('button');
+b.className = `card status-hover ${noEnergy ? 'no-energy' : ''} ${isLocked ? 'locked' : ''} ${animateDeal ? 'deal-in' : ''}`;
+if (animateDeal) b.style.setProperty('--deal-delay', `${i * 55}ms`);
+b.dataset.type = card.type; b.dataset.tooltip = 'card'; b.dataset.cardIdx = String(i); b.disabled = disabled;
+b.innerHTML = `<div class="cost">${card.cost}</div><div class="card-top"><span class="tag">${card.type}</span></div><div class="card-art">${SVG_ICONS[card.type] || SVG_ICONS.atak}<span class="preview-pill ${prev.boosted ? 'boosted' : ''}">${prev.label}</span></div><div class="card-title">${card.name}</div><div class="card-desc">${isLocked ? 'ZABLOKOWANA' : card.desc}</div>`;
+b.onclick = () => playCard(i);
+frag.appendChild(b);
+});
+handEl.innerHTML = '';
+handEl.appendChild(frag);
+}
+skipHandAnim = false;
+syncPersistentEnrageAura();
 }
 
-if (activeMenu) renderDropdownBody(activeMenu);
-}
-
+(function init() {
 const saved = safeStorageGet(SAVE_KEY);
 if (saved) {
 try { game = normalizeGameState(JSON.parse(saved)); } catch { game = null; }
-if (game) { render(); syncPersistentEnrageAura(); setLog('Wczytano zapisany run.'); } else openClassModal(false);
-} else openClassModal(false);
+if (game && game.hp > 0) {
+playerDefeated = false;
+render();
+setLog(`Wznowiono wyprawę (${game.className}, poziom ${game.level}).`);
+return;
+}
+safeStorageRemove(SAVE_KEY);
+}
+openClassModal(true, false);
+})();
 </script>
 </body>
 </html>
