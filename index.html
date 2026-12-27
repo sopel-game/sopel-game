@@ -1235,7 +1235,7 @@ syncPersistentEnrageAura();
 overlay.classList.remove('boss-enrage', 'mob-enrage', 'active');
 overlay.classList.add(isBoss ? 'boss-enrage' : 'mob-enrage');
 
-setElText('enrageBannerSub', isBoss ? '⚡ PRZECIĄŻENIE BOSSA· FURIA' : '🔥 SZAŁ WROGA · PRZYSPIESZENIE');
+setElText('enrageBannerSub', isBoss ? '⚡ PRZECIĄŻENIE BOSSA · FURIA' : '🔥 SZAŁ WROGA · PRZYSPIESZENIE');
 setElText('enrageBannerTitle', isBoss ? `BOSS ${enemyName.toUpperCase()} WCHODZI W FURIĘ!` : `${enemyName.toUpperCase()} WPADA W SZAŁ!`);
 
 document.body.classList.add('enrage-lock-active');
@@ -2552,130 +2552,140 @@ b.onclick = ch.onClick; box.appendChild(b);
 const act = byId('modalAction'); if (act) { act.textContent = actionLabel || 'Dalej'; act.onclick = onAction; }
 byId('rewardModal')?.classList.add('open');
 }
-function flash(id, cls) { if (!settings.fx || isBossCinematicActive() || activeMenu) return; const el = byId(id); if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), 460); }
+function flash(id, cls) { if (!settings.fx || isBossCinematicActive() || activeMenu) return; const el = byId(id); if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), 560); }
 function setLog(msg) { setElText('logText', msg); }
 
-function renderRelics() {
-const list = byId('relicList'); if (!list || !game) return;
-if (game.level < 11) { list.className = 'relic-chip locked status-hover'; list.dataset.tooltip = 'relics-lock'; list.textContent = `Odblokuje się na poziomie 11 (jeszcze ${11 - game.level})`; return; }
-if (!game.relics.length) { list.className = 'relic-chip locked status-hover'; list.dataset.tooltip = 'relics-lock'; list.textContent = 'Brak — zdobądź na 11, 15, 20...'; return; }
-const chips = game.relics.map(id => {
-if (id === LEGENDARY_RELIC.id) return `<span class="relic-chip legendary status-hover" data-tooltip="relic:${id}">★ ${LEGENDARY_RELIC.name}</span>`;
+function renderRelicStrip() {
+const list = byId('relicList');
+if (!list) return;
+if (!game || game.level < 11) {
+list.className = 'relic-chip locked status-hover';
+list.dataset.tooltip = 'relics-lock';
+list.textContent = `Odblokuje się na poziomie 11 (teraz: ${game?.level || 1})`;
+return;
+}
+if (!game.relics.length) {
+list.className = 'relic-chip locked status-hover';
+list.dataset.tooltip = 'relics-lock';
+list.textContent = 'Brak artefaktów (zdobędziesz co 5 poziomów w Wieży)';
+return;
+}
+list.outerHTML = `<span id="relicList">${game.relics.map(id => {
+if (id === LEGENDARY_RELIC.id) return `<span class="relic-chip legendary status-hover" data-tooltip="relic:${id}">${SVG_ICONS.legend} ★ ${LEGENDARY_RELIC.name}</span>`;
 const r = RELIC_POOL.find(x => x.id === id);
-return r ? `<span class="relic-chip status-hover" data-tooltip="relic:${id}">${r.name}</span>` : '';
-}).filter(Boolean).join('');
-list.className = ''; list.dataset.tooltip = ''; list.innerHTML = chips || 'Brak';
+if (!r) return '';
+return `<span class="relic-chip status-hover" data-tooltip="relic:${id}">${id === 'storm_relic' ? SVG_ICONS.bolt : SVG_ICONS.poison} ${r.name}</span>`;
+}).join('')}</span>`;
 }
 
 function render() {
 if (!game) return;
-const e = game.enemy;
-const uiLocked = isActionLockedByBanner();
-const dead = isPlayerDead();
-document.body.classList.toggle('tower-mode', e.isTower);
-setElText('uiZone', e.isTower ? 'Wieża (11–50)' : 'Szlak (1–10)');
+const e = game.enemy, mult = comboMultiplier(), isTower = game.level >= 11;
+document.body.classList.toggle('tower-mode', isTower);
+setElText('uiZone', isTower ? 'Wieża (11–50)' : 'Szlak (1–10)');
 setElText('uiClass', game.className); setElText('uiLevel', game.level);
 setElText('uiStreak', game.streak); setElText('uiBest', bestStreak); setElText('uiGold', game.gold);
-setElText('uiEnergy', game.energy); setElText('uiHp', game.hp); setElText('uiMaxHp', game.maxHp);
+renderRelicStrip();
+setElText('uiHp', game.hp); setElText('uiMaxHp', game.maxHp);
 setElText('uiBlock', game.block); setElText('uiStrength', Math.max(0, game.strength - game.curse));
-setElText('uiPlayerBuffs', `Kontra: ${game.thorns} · Regeneracja: ${game.regen}`);
-
-const pred = predictEndTurnDeath();
-const skullEl = byId('uiLethalSkull');
-if (skullEl) skullEl.style.display = (pred.willDie && !dead && e.hp > 0) ? 'inline-flex' : 'none';
-
-const pPoison = byId('uiPlayerPoisonBadge');
-if (pPoison) { pPoison.style.display = (game.playerPoison || 0) > 0 ? 'inline-flex' : 'none'; pPoison.textContent = `TRUCIZNA ${game.playerPoison || 0}`; }
-const curseBadge = byId('uiCurseBadge');
-if (curseBadge) { curseBadge.style.display = game.curse > 0 ? 'inline-flex' : 'none'; curseBadge.textContent = `KLĄTWA -${game.curse}`; }
-
+setElText('uiEnergy', game.energy);
 const pBox = byId('playerBox');
 if (pBox) {
-pBox.classList.toggle('shielded', game.block > 0);
-pBox.classList.toggle('cursed', game.curse > 0);
-pBox.classList.toggle('lethal-danger', Boolean(pred.willDie && !dead && e.hp > 0));
-pBox.classList.toggle('defeated', dead);
+pBox.classList.toggle('shielded', (game.block || 0) > 0);
+pBox.classList.toggle('cursed', (game.curse || 0) > 0);
+const predDeath = predictEndTurnDeath();
+const lethalNow = !enemyDefeated && !playerDefeated && game.hp > 0 && predDeath.willDie;
+pBox.classList.toggle('lethal-danger', lethalNow);
+const skull = byId('uiLethalSkull');
+if (skull) skull.style.display = lethalNow ? 'inline-flex' : 'none';
 }
-if (game.block > 0 && lastPlayerBlock === 0 && !dead) triggerShieldAura(game.block);
-lastPlayerBlock = game.block;
-
+lastPlayerBlock = game.block || 0;
+const pPoisonBadge = byId('uiPlayerPoisonBadge');
+if (pPoisonBadge) { pPoisonBadge.style.display = (game.playerPoison || 0) > 0 ? 'inline-flex' : 'none'; pPoisonBadge.textContent = `TRUCIZNA ${game.playerPoison || 0}`; }
+const curseBadge = byId('uiCurseBadge');
+if (curseBadge) { curseBadge.style.display = game.curse > 0 ? 'inline-flex' : 'none'; curseBadge.textContent = `KLĄTWA -${game.curse}`; }
+setElText('uiPlayerBuffs', `Kontra: ${game.thorns} · Regeneracja: ${game.regen}`);
+const pBar = byId('playerHpBar');
+if (pBar) pBar.style.width = `${Math.max(0, Math.min(100, (game.hp / game.maxHp) * 100))}%`;
 setElText('uiEnemyName', e.name);
+setElHtml('enemyAvatar', ENEMY_AVATARS[e.name] || SVG_ICONS.atak);
 const tag = byId('uiEnemyTag'); if (tag) { tag.style.display = e.isBoss ? 'inline-flex' : 'none'; tag.textContent = e.isTower ? 'BOSS WIEŻY' : 'BOSS'; }
 const enr = byId('uiEnemyEnrage');
 if (enr) {
-enr.style.display = (e.isBoss || e.enraged) ? 'inline-flex' : 'none';
+enr.style.display = e.enraged ? 'inline-flex' : 'none';
 enr.classList.toggle('mob-enrage', !e.isBoss && Boolean(e.enraged));
 setElHtml('icoEnrageBadge', e.isBoss ? SVG_ICONS.furiaBoss : SVG_ICONS.szalMob);
 setElText('uiEnemyEnrageText', e.enraged ? (e.isBoss ? 'FURIA AKTYWNA' : 'SZAŁ AKTYWNY') : 'FURIA <40%');
 }
-const esh = byId('uiEnemyShieldBadge'); if (esh) esh.textContent = `TARCZA ${e.block || 0}`;
-const ere = byId('uiEnemyReactive'); if (ere) ere.style.display = e.reactive ? 'inline-flex' : 'none';
-const epo = byId('uiEnemyPoison'); if (epo) { epo.style.display = (e.poison || 0) > 0 ? 'inline-flex' : 'none'; epo.textContent = `TRUCIZNA ${e.poison || 0}`; }
-setElText('uiIntent', `Zamiar: Cios ${e.dmg}`);
-setElText('uiEnemyHp', e.hp); setElText('uiEnemyMaxHp', e.maxHp);
-setElText('uiEnemyBlock', e.block || 0); setElText('uiDeckCount', game.deck.length + game.discard.length);
-setElText('uiEnemyDesc', e.desc);
-setElHtml('enemyAvatar', ENEMY_AVATARS[e.name] || SVG_ICONS.atak);
-
-const pBar = byId('playerHpBar'); if (pBar) pBar.style.width = `${Math.max(0, Math.min(100, (game.hp / Math.max(1, game.maxHp)) * 100))}%`;
-const eBar = byId('enemyHpBar'); if (eBar) eBar.style.width = `${Math.max(0, Math.min(100, (e.hp / Math.max(1, e.maxHp)) * 100))}%`;
-const eBox = byId('enemyBox'); if (eBox) { eBox.classList.toggle('boss', Boolean(e.isBoss)); eBox.classList.toggle('enraged', Boolean(e.enraged)); }
+const eShieldBadge = byId('uiEnemyShieldBadge'); if (eShieldBadge) eShieldBadge.textContent = `TARCZA ${e.block || 0}`;
+const eReactive = byId('uiEnemyReactive'); if (eReactive) { eReactive.style.display = e.reactive ? 'inline-flex' : 'none'; eReactive.textContent = `REAKCJA KOMBO ${e.comboThreshold}`; }
+const ePoison = byId('uiEnemyPoison'); if (ePoison) { ePoison.style.display = (e.poison || 0) > 0 ? 'inline-flex' : 'none'; ePoison.textContent = `TRUCIZNA ${e.poison || 0}`; }
+setElText('uiIntent', `Zamiar: Cios ${e.dmg}${e.pattern === 'klatwa' ? ' + Klątwa' : (e.pattern === 'blokada' ? ' + Blokada' : '')}`);
+setElText('uiEnemyHp', e.hp); setElText('uiEnemyMaxHp', e.maxHp); setElText('uiEnemyBlock', e.block || 0); setElText('uiDeckCount', game.deck.length + game.discard.length); setElText('uiEnemyDesc', e.desc);
+const eBar = byId('enemyHpBar'); if (eBar) eBar.style.width = `${Math.max(0, Math.min(100, (e.hp / e.maxHp) * 100))}%`;
+const eBox = byId('enemyBox'); if (eBox) { eBox.classList.toggle('boss', Boolean(e.isBoss)); eBox.classList.toggle('enraged', Boolean(e.enraged && !enemyDefeated && e.hp > 0)); }
 syncPersistentEnrageAura();
-
-const fCharge = game.finisherCharge || 0, fReady = fCharge >= FINISHER_NEEDED, fBase = maxHandBaseValue(), fBoosted = Math.round(fBase * FINISHER_MULT);
-setElText('uiFinisherStatus', `${fCharge} / ${FINISHER_NEEDED} kombo · baza: ${fBase} · 2.5×: ${fBoosted}`);
-const fFill = byId('finisherFill'); if (fFill) fFill.style.width = `${Math.min(100, (fCharge / FINISHER_NEEDED) * 100)}%`;
-const fBtn = byId('finisherBtn'); if (fBtn) { fBtn.disabled = !fReady || uiLocked || dead || e.hp <= 0; fBtn.classList.toggle('finisher-ready', fReady && !uiLocked && !dead && e.hp > 0); }
-const fWrap = document.querySelector('.finisher-bar-wrap'); if (fWrap) fWrap.classList.toggle('ready-glow', fReady);
-const fNote = byId('finisherReadyNote'); if (fNote) { fNote.textContent = fReady ? 'Kombo 2.5x gotowe — kliknij, aby odpalić!' : `Kombo: ${fCharge}/${FINISHER_NEEDED}`; fNote.classList.toggle('ready', fReady); }
-
-const endTurnBtn = byId('endTurnBtn'); if (endTurnBtn) endTurnBtn.disabled = uiLocked || dead || e.hp <= 0;
-const rerollBtn = byId('rerollBtn'); if (rerollBtn) rerollBtn.disabled = uiLocked || dead || game.energy < 1 || e.hp <= 0;
-const shopPackBtn = byId('shopPackBtn'); if (shopPackBtn) shopPackBtn.disabled = uiLocked || dead || game.gold < 10;
-const shopPotionBtn = byId('shopPotionBtn'); if (shopPotionBtn) shopPotionBtn.disabled = uiLocked || dead || game.gold < 12;
-
-renderRelics();
-const mult = comboMultiplier();
-setElText('synergyText', `Synergia: ${e.name} · Kombo x${mult.toFixed(2)} · Kart w turze: ${game.cardsPlayedThisTurn}`);
+const charge = game.finisherCharge || 0, ready = charge >= FINISHER_NEEDED, base = maxHandBaseValue();
+setElText('uiFinisherStatus', `${charge} / ${FINISHER_NEEDED} kombo · baza: ${base} (×2.5 = ${Math.round(base * FINISHER_MULT)})`);
+const fFill = byId('finisherFill'); if (fFill) fFill.style.width = `${Math.min(100, (charge / FINISHER_NEEDED) * 100)}%`;
+const fWrap = document.querySelector('.finisher-bar-wrap'); if (fWrap) fWrap.classList.toggle('ready-glow', ready);
+const fBtn = byId('finisherBtn'); if (fBtn) { fBtn.disabled = !ready || isActionLockedByBanner() || isPlayerDead(); fBtn.classList.toggle('finisher-ready', ready); }
+const fNote = byId('finisherReadyNote'); if (fNote) { fNote.textContent = ready ? 'KOMBO 2.5x GOTOWE!' : `Kombo: ${charge}/${FINISHER_NEEDED}`; fNote.classList.toggle('ready', ready); }
+const locked = isActionLockedByBanner() || isPlayerDead();
+const endBtn = byId('endTurnBtn'); if (endBtn) endBtn.disabled = locked || e.hp <= 0;
+const rerollBtn = byId('rerollBtn'); if (rerollBtn) rerollBtn.disabled = locked || game.energy < 1 || e.hp <= 0;
+const packBtn = byId('shopPackBtn'); if (packBtn) packBtn.disabled = locked || game.gold < 10;
+const potionBtn = byId('shopPotionBtn'); if (potionBtn) potionBtn.disabled = locked || game.gold < 12;
+setElText('synergyText', `Synergia: ${game.combo} (x${mult.toFixed(2)}) · ${game.relics.length} atutów`);
 setElText('comboHudVal', `${game.combo} · x${mult.toFixed(2)}`);
-setElText('comboHudSub', `Ładunek: ${fCharge}/${FINISHER_NEEDED}`);
-byId('comboHud')?.classList.toggle('hot', game.combo >= 2 || fReady);
+setElText('comboHudSub', `Ładunek: ${charge}/${FINISHER_NEEDED}`);
+byId('comboHud')?.classList.toggle('hot', game.combo >= 3 || ready);
 
-const handEl = byId('hand'); if (!handEl) return;
-handEl.innerHTML = '';
-const shouldDeal = !skipHandAnim && !uiLocked && !dead && handEl.dataset.dealToken !== String(handDealToken);
+const handEl = byId('hand');
+if (handEl) {
+const slots = game.hand || [];
+const animateDeal = !skipHandAnim;
 skipHandAnim = false;
-handEl.dataset.dealToken = String(handDealToken);
-const useFan = !isMobileViewport() && game.hand.length > 4;
-handEl.classList.toggle('compact-fan', useFan);
-for (let i = 0; i < 4; i++) {
-const card = game.hand[i];
-if (!card) { const slot = document.createElement('div'); slot.className = 'card-slot-empty'; handEl.appendChild(slot); continue; }
+const useCompactFan = !isMobileViewport() && slots.length > 4;
+handEl.classList.toggle('compact-fan', useCompactFan);
+handEl.innerHTML = '';
+slots.forEach((card, idx) => {
+if (!card) { const slot = document.createElement('div'); slot.className = 'card-slot-empty'; handEl.appendChild(slot); return; }
 const isLocked = Boolean(game.lockedCardUid && card._uid === game.lockedCardUid);
 const noEnergy = game.energy < card.cost;
-const disabled = uiLocked || dead || isLocked || noEnergy || e.hp <= 0;
-const prev = cardPreview(card);
+const canPlay = !locked && !isLocked && !noEnergy && e.hp > 0;
+const preview = cardPreview(card);
 const b = document.createElement('button');
-b.className = `card status-hover ${isLocked ? 'locked' : ''} ${noEnergy ? 'no-energy' : ''} ${shouldDeal ? 'deal-in' : ''}`;
-b.dataset.tooltip = 'card'; b.dataset.cardIdx = String(i);
-b.dataset.type = card.type; b.disabled = disabled;
-if (shouldDeal) b.style.setProperty('--deal-delay', `${i * 55}ms`);
-b.innerHTML = `<div class="cost">${card.cost}</div><div class="card-top"><span class="tag">${isLocked ? 'ZABLOKOWANA' : card.type.toUpperCase()}</span></div><div class="card-art">${SVG_ICONS[card.type] || SVG_ICONS.atak}<span class="preview-pill ${prev.boosted ? 'boosted' : ''}">${prev.label}</span></div><div class="card-title">${card.name}</div><div class="card-desc">${card.desc}</div>`;
-b.onclick = () => playCard(i); handEl.appendChild(b);
+b.className = `card status-hover ${noEnergy ? 'no-energy' : ''} ${isLocked ? 'locked' : ''} ${animateDeal ? 'deal-in' : ''}`;
+b.dataset.tooltip = 'card';
+b.dataset.cardIdx = String(idx);
+if (animateDeal) b.style.setProperty('--deal-delay', `${idx * 45}ms`);
+b.dataset.type = card.type; b.disabled = !canPlay;
+b.innerHTML = `<div class="card-top"><span class="tag">${isLocked ? 'ZABLOKOWANA' : card.type.toUpperCase()}</span><span class="cost">${card.cost}</span></div><div class="card-art">${SVG_ICONS[card.type] || SVG_ICONS.atak}<span class="preview-pill ${preview.boosted ? 'boosted' : ''}">${preview.label}</span></div><div class="card-title">${card.name}</div><div class="card-desc">${card.desc}</div>`;
+b.onclick = () => playCard(idx); handEl.appendChild(b);
+});
 }
+if (activeMenu) renderDropdownBody(activeMenu);
 }
 
 (function init() {
-syncDifficultyUi(); syncVolumeUiState(); applyAudioVolume();
+syncDifficultyUi();
+syncVolumeUiState();
 const saved = safeStorageGet(SAVE_KEY);
 if (saved) {
 try {
-game = normalizeGameState(JSON.parse(saved));
-if (game && game.hand.length === 0) drawHand(4);
-render(); syncPersistentEnrageAura(); setLog(`Wznowiono wyprawę na poziomie ${game.level}.`); return;
-} catch { safeStorageRemove(SAVE_KEY); }
+const parsed = JSON.parse(saved);
+game = normalizeGameState(parsed);
+if (game) {
+drawHand(4);
+render();
+syncPersistentEnrageAura();
+setLog(`Wczytano zapis: Poziom ${game.level} (${game.className}).`);
+return;
 }
-openClassModal(true, false);
+} catch {}
+}
+openClassModal(false, false);
 })();
 </script>
 </body>
