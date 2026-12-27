@@ -79,7 +79,10 @@ will-change: transform;
 
 body.boss-cinematic-active #statusTooltip,
 body.boss-cinematic-active #dropdownPanel,
-body.boss-cinematic-active .floating-layer {
+body.boss-cinematic-active .floating-layer,
+body.boss-cinematic-active .hand-wrap,
+body.boss-cinematic-active .hand,
+body.boss-cinematic-active .card-desc {
 display: none !important;
 opacity: 0 !important;
 visibility: hidden !important;
@@ -93,7 +96,6 @@ opacity: 0 !important;
 visibility: hidden !important;
 }
 
-body.dropdown-open #fxCanvas,
 body.dropdown-open .floating-layer,
 body.dropdown-open #statusTooltip {
 opacity: 0 !important;
@@ -152,7 +154,7 @@ cursor: var(--icicle-cursor) !important;
 .dropdown-panel::-webkit-scrollbar-thumb, .modal-card::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #e0f2fe 0%, #38bdf8 48%, #6366f1 100%); border-radius: 999px; border: 2px solid rgba(8, 13, 26, 0.9); box-shadow: 0 0 12px rgba(56, 189, 248, 0.75); }
 .dropdown-panel::-webkit-scrollbar-thumb:hover, .modal-card::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #ffffff 0%, #fde047 55%, #f97316 100%); box-shadow: 0 0 16px rgba(250, 204, 21, 0.85); }
 
-#fxCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 125; }
+#fxCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 125; touch-action: none; }
 
 .intro-curtain { position: fixed; inset: 0; z-index: 260; display: grid; place-items: center; padding: 20px; background: radial-gradient(circle at 50% 18%, rgba(56, 189, 248, 0.28), transparent 48%), radial-gradient(circle at 80% 85%, rgba(245, 158, 11, 0.16), transparent 45%), rgba(4, 6, 13, 0.97); transition: opacity 0.65s ease, transform 0.65s ease, visibility 0.65s ease; }
 .intro-curtain.hide { opacity: 0; transform: scale(1.06); visibility: hidden; pointer-events: none; }
@@ -523,7 +525,40 @@ button.danger { background: linear-gradient(135deg, #be123c, #881337); border-co
 .ending-wow-title { font-size: clamp(28px, 5vw, 46px); font-weight: 950; letter-spacing: 2px; background: linear-gradient(90deg, #fff, #67e8f9, #fde047, #f472b6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: 0 0 28px rgba(103, 232, 249, 0.45); }
 .ending-wow-sub { margin-top: 14px; font-family: 'Courier New', Courier, monospace; font-size: clamp(15px, 2.4vw, 22px); font-weight: 700; color: #fef08a; text-shadow: 0 0 18px rgba(250, 204, 21, 0.65); }
 
+.legend-peak-wrap { text-align: center; padding: 22px 14px; animation: bannerPop 0.55s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.peak-gold-title {
+  font-size: clamp(34px, 6.2vw, 62px);
+  font-weight: 950;
+  letter-spacing: 2px;
+  line-height: 1.08;
+  background: linear-gradient(90deg, #fffbeb, #fef08a, #f59e0b, #ffffff, #fde047);
+  background-size: 240% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 26px rgba(250, 204, 21, 0.85));
+  animation: goldShimmer 2s linear infinite;
+}
+.legend-journey-sub {
+  margin-top: 16px;
+  font-size: clamp(18px, 3vw, 30px);
+  font-weight: 900;
+  color: #f8fafc;
+  letter-spacing: 0.5px;
+}
+.legend-shimmer-word {
+  display: inline-block;
+  padding: 2px 12px;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #ff1e56, #c026d3, #7e22ce, #f43f5e, #e879f9, #ff1e56);
+  background-size: 280% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 22px rgba(217, 70, 239, 0.92)) drop-shadow(0 0 34px rgba(225, 29, 72, 0.72));
+  animation: crimsonVioletShimmer 1.5s linear infinite;
+}
+
 @keyframes goldShimmer { 0% { background-position: 0% center; } 100% { background-position: 240% center; } }
+@keyframes crimsonVioletShimmer { 0% { background-position: 0% center; } 100% { background-position: 280% center; } }
 @keyframes crownFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 @keyframes edgeEnragePulse { 0% { box-shadow: inset 0 0 85px rgba(220, 38, 38, 0.48), inset 0 0 180px rgba(244, 63, 94, 0.2); } 100% { box-shadow: inset 0 0 140px rgba(239, 68, 68, 0.78), inset 0 0 260px rgba(251, 113, 133, 0.38); } }
 @keyframes edgeFadeOut { 0% { opacity: 1; } 100% { opacity: 0; } }
@@ -680,42 +715,6 @@ button.danger { background: linear-gradient(135deg, #be123c, #881337); border-co
   .card-title { font-size: 12px; }
   .card-desc { font-size: 10px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
-  .enrage-banner-overlay {
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    background: rgba(8, 10, 20, 0.88) !important;
-    padding: 12px;
-  }
-  .enrage-banner-box {
-    padding: 18px 16px;
-    border-radius: 18px;
-    max-width: 94vw;
-    animation: bannerPop 0.35s ease both !important;
-    box-shadow: 0 0 36px rgba(244, 63, 94, 0.7) !important;
-  }
-  .enrage-banner-overlay.mob-enrage .enrage-banner-box {
-    box-shadow: 0 0 36px rgba(56, 189, 248, 0.65) !important;
-  }
-  .enrage-banner-box small {
-    font-size: 10px;
-    letter-spacing: 1.8px;
-    text-shadow: none;
-  }
-  .enrage-banner-box h2 {
-    font-size: 20px;
-    line-height: 1.2;
-    background: none !important;
-    -webkit-background-clip: border-box !important;
-    -webkit-text-fill-color: #fff1f2 !important;
-    color: #fff1f2 !important;
-    animation: none !important;
-    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
-  }
-  .enrage-banner-overlay.mob-enrage .enrage-banner-box h2 {
-    -webkit-text-fill-color: #e0f2fe !important;
-    color: #e0f2fe !important;
-  }
-
   .dropdown-panel.open { left: 8px !important; right: 8px !important; width: auto !important; max-height: 65dvh; }
   .modal { padding: 10px; }
   .modal-card { width: 100%; max-height: 90dvh; padding: 14px; }
@@ -845,7 +844,7 @@ button.danger { background: linear-gradient(135deg, #be123c, #881337); border-co
 </div>
 </section>
 
-<section class="finisher-bar-wrap glass">
+<section class="finisher-bar-wrap glass" id="finisherBarWrap">
 <div class="finisher-top">
 <div><strong style="color:#fef08a;">Kombo (2.5× z najwyższej wartości na ręce):</strong> <span id="uiFinisherStatus" style="color:#cbd5e1;">0 / 8 kombo · baza: 0</span></div>
 <button id="finisherBtn" onclick="openFinisherModal()" disabled>Odpal Kombo 2.5x</button>
@@ -1043,12 +1042,26 @@ const SAVE_KEY = 'sopel_game_save_v10';
 const SETTINGS_KEY = 'sopel_game_settings_v10';
 const BEST_KEY = 'sopel_game_best_v10';
 
-function safeStorageGet(key) { try { return localStorage.getItem(key); } catch { return null; } }
-function safeStorageSet(key, val) { try { localStorage.setItem(key, val); } catch {} }
-function safeStorageRemove(key) { try { localStorage.removeItem(key); } catch {} }
-function byId(id) { try { return document.getElementById(id) || null; } catch { return null; } }
-function setElText(id, val) { const el = byId(id); if (el) el.textContent = String(val ?? ''); }
-function setElHtml(id, html) { const el = byId(id); if (el) el.innerHTML = String(html ?? ''); }
+function safeStorageGet(key) {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+function safeStorageSet(key, val) {
+  try { localStorage.setItem(key, val); } catch {}
+}
+function safeStorageRemove(key) {
+  try { localStorage.removeItem(key); } catch {}
+}
+function byId(id) {
+  try { return document.getElementById(id) || null; } catch { return null; }
+}
+function setElText(id, val) {
+  const el = byId(id);
+  if (el) el.textContent = String(val ?? '');
+}
+function setElHtml(id, html) {
+  const el = byId(id);
+  if (el) el.innerHTML = String(html ?? '');
+}
 
 let cardUidSeq = 1;
 function stampCardUid(card) {
@@ -1057,16 +1070,37 @@ function stampCardUid(card) {
   return card;
 }
 
-const rawSettings = (() => { try { return JSON.parse(safeStorageGet(SETTINGS_KEY) || '{}'); } catch { return {}; } })();
-const migratedDiff = ['easy', 'normal', 'hard'].includes(rawSettings.difficulty) ? rawSettings.difficulty : (rawSettings.hard ? 'hard' : 'normal');
-const settings = { sound: true, sfxMuted: false, fx: true, difficulty: migratedDiff, hard: migratedDiff === 'hard', volume: 100, ...rawSettings, difficulty: migratedDiff, hard: migratedDiff === 'hard' };
+const rawSettings = (() => {
+  try { return JSON.parse(safeStorageGet(SETTINGS_KEY) || '{}'); } catch { return {}; }
+})();
+const migratedDiff = ['easy', 'normal', 'hard'].includes(rawSettings.difficulty)
+  ? rawSettings.difficulty
+  : (rawSettings.hard ? 'hard' : 'normal');
+
+const settings = {
+  sound: true,
+  sfxMuted: false,
+  fx: true,
+  difficulty: migratedDiff,
+  hard: migratedDiff === 'hard',
+  volume: 100,
+  ...rawSettings,
+  difficulty: migratedDiff,
+  hard: migratedDiff === 'hard'
+};
 
 let bestStreak = Number(safeStorageGet(BEST_KEY) || 0);
 if (!Number.isFinite(bestStreak) || bestStreak < 0) bestStreak = 0;
 let game = null;
 let audioCtx = null, masterGain = null, noiseBuffer = null, reverbNode = null, reverbWet = null, userGestureUnlocked = false, audioBroken = false;
 let victoryTimer = null, deathTimer = null, enrageTimer = null, comboAnimTimers = [], activeMenu = null, panelFilterQuery = '', skipHandAnim = false, handDealToken = 0, tooltipAnchor = null, lastPlayerBlock = 0;
-let enemyDefeated = false, playerDefeated = false, classModalAllowCancel = true, victoryTriggered = false, comboSequenceActive = false, cardPlayLocked = false, pendingEnrageBanner = null, fireworksInterval = null;
+let enemyDefeated = false;
+let playerDefeated = false;
+let classModalAllowCancel = true;
+let victoryTriggered = false;
+let comboSequenceActive = false;
+let pendingEnrageBanner = null;
+let fireworksInterval = null;
 const floatQueues = { enemy: 0, player: 0 };
 
 setElHtml('playerAvatar', SVG_ICONS.player);
@@ -1088,18 +1122,18 @@ setElHtml('icoGold', SVG_ICONS.gold);
 function isMobileViewport() { return window.innerWidth <= 768; }
 function isBossCinematicActive() { return document.body.classList.contains('boss-cinematic-active'); }
 function isEnrageLocked() { return document.body.classList.contains('enrage-lock-active'); }
-function isActionLockedByBanner() { return Boolean(isEnrageLocked() || isBossCinematicActive() || comboSequenceActive || cardPlayLocked); }
+function isActionLockedByBanner() { return Boolean(isEnrageLocked() || isBossCinematicActive() || comboSequenceActive); }
 function isPlayerDead() { return Boolean(playerDefeated || !game || (game.hp ?? 0) <= 0); }
 
 function forceUnlockUi() {
   clearTimeout(enrageTimer);
   clearTimeout(victoryTimer);
   clearTimeout(deathTimer);
-  comboAnimTimers.forEach(t => { try { clearTimeout(t); } catch {} });
-  comboAnimTimers = [];
+  if (Array.isArray(comboAnimTimers)) {
+    comboAnimTimers.forEach(t => { try { clearTimeout(t); } catch {} });
+    comboAnimTimers = [];
+  }
   comboSequenceActive = false;
-  cardPlayLocked = false;
-  victoryTriggered = false;
   pendingEnrageBanner = null;
   floatQueues.enemy = 0;
   floatQueues.player = 0;
@@ -1112,26 +1146,40 @@ function forceUnlockUi() {
 }
 
 function recoverFromCrash() {
-  try { forceUnlockUi(); setDropdown(null); hideStatusTooltip(); } catch {}
+  try {
+    forceUnlockUi();
+    if (typeof setDropdown === 'function') setDropdown(null);
+    if (typeof hideStatusTooltip === 'function') hideStatusTooltip();
+  } catch {}
 }
-function isAnyModalOpen() { try { return Boolean(document.querySelector('.modal.open')); } catch { return false; } }
+
+function isAnyModalOpen() {
+  try { return Boolean(document.querySelector('.modal.open')); } catch { return false; }
+}
 
 window.addEventListener('error', recoverFromCrash);
 window.addEventListener('unhandledrejection', recoverFromCrash);
+window.addEventListener('scroll', () => { hideStatusTooltip(); }, { passive: true });
 document.addEventListener('keydown', (e) => {
   try {
     if (e.key === 'Escape' && !e.repeat) {
-      if (activeMenu) { setDropdown(null); return; }
+      if (activeMenu) {
+        setDropdown(null);
+        return;
+      }
       if (isAnyModalOpen()) {
         if (byId('classModal')?.classList.contains('open') && !classModalAllowCancel) return;
         ['rewardModal', 'classModal', 'settingsModal'].forEach(closeModal);
         return;
       }
-      if (isActionLockedByBanner()) forceUnlockUi();
+      if (isActionLockedByBanner()) {
+        forceUnlockUi();
+      }
       hideStatusTooltip();
     }
   } catch {}
 });
+
 byId('hand')?.addEventListener('animationend', (e) => {
   const card = e.target?.closest?.('.card.deal-in');
   if (card) card.classList.remove('deal-in');
@@ -1143,37 +1191,61 @@ const aura = byId('edgeAura');
 if (!aura) return;
 aura.className = 'edge-aura';
 void aura.offsetWidth;
+if (persistent) {
 aura.classList.add(mode);
-if (!persistent) setTimeout(() => { if (!game?.enemy?.enraged || enemyDefeated) aura.classList.remove(mode); }, 1150);
+} else {
+aura.classList.add(mode);
+setTimeout(() => {
+if (!game?.enemy?.enraged || enemyDefeated) aura.classList.remove(mode);
+}, 1150);
 }
+}
+
 function syncPersistentEnrageAura() {
 const aura = byId('edgeAura');
 if (!aura) return;
-if (settings.fx && !enemyDefeated && !playerDefeated && game?.enemy?.enraged && game.enemy.hp > 0 && !isBossCinematicActive()) aura.classList.add('enrage-persistent');
-else aura.classList.remove('enrage-persistent');
+if (settings.fx && !enemyDefeated && !playerDefeated && game?.enemy?.enraged && game.enemy.hp > 0 && !isBossCinematicActive()) {
+aura.classList.add('enrage-persistent');
+} else {
+aura.classList.remove('enrage-persistent');
 }
+}
+
 function stopScreenShake() {
 const root = byId('appRoot');
-if (root) { clearTimeout(root._shakeTimer); root.classList.remove('shake-hit', 'shake-heavy'); }
+if (root) {
+clearTimeout(root._shakeTimer);
+root.classList.remove('shake-hit', 'shake-heavy');
+}
 document.body.classList.remove('shake-active');
 }
+
 function triggerScreenShake(heavy = false) {
 if (!settings.fx || enemyDefeated || !game?.enemy || game.enemy.hp <= 0) return;
 const root = byId('appRoot');
 if (!root) return;
 const cls = heavy ? 'shake-heavy' : 'shake-hit';
 document.body.classList.add('shake-active');
-root.classList.remove('shake-hit', 'shake-heavy'); void root.offsetWidth; root.classList.add(cls);
+root.classList.remove('shake-hit', 'shake-heavy');
+void root.offsetWidth;
+root.classList.add(cls);
 clearTimeout(root._shakeTimer);
-root._shakeTimer = setTimeout(() => { root.classList.remove('shake-hit', 'shake-heavy'); document.body.classList.remove('shake-active'); }, heavy ? 580 : 360);
+root._shakeTimer = setTimeout(() => {
+root.classList.remove('shake-hit', 'shake-heavy');
+document.body.classList.remove('shake-active');
+}, heavy ? 580 : 360);
 }
+
 function shakeEnemyAvatar() {
 if (enemyDefeated || !game?.enemy || game.enemy.hp <= 0) return;
 const av = byId('enemyAvatar');
 if (!av) return;
-av.classList.remove('avatar-hit'); void av.offsetWidth; av.classList.add('avatar-hit');
+av.classList.remove('avatar-hit');
+void av.offsetWidth;
+av.classList.add('avatar-hit');
 setTimeout(() => av.classList.remove('avatar-hit'), 440);
 }
+
 function triggerShieldAura(amount = 0) {
 const pBox = byId('playerBox');
 if (!pBox) return;
@@ -1184,6 +1256,7 @@ spawnBurst(r.left + r.width * 0.5, r.top + r.height * 0.5, '#bae6fd', 24);
 playShieldSound(0.68);
 setTimeout(() => pBox.classList.remove('shield-pop'), 580);
 }
+
 function triggerPoisonGlow(targetId, intensity = 1) {
 const box = byId(targetId);
 if (!box) return;
@@ -1195,6 +1268,7 @@ spawnBurst(cx, cy, '#bef264', Math.min(54, Math.round(24 * intensity)), Math.min
 playPoisonSound(Math.min(1.5, intensity));
 setTimeout(() => box.classList.remove('poison-glow'), 780);
 }
+
 function triggerGoldRelicGlow(targetId) {
 const box = byId(targetId);
 if (!box) return;
@@ -1205,6 +1279,7 @@ spawnShockwave(cx, cy, '#fde047', 190, 5.5);
 spawnBurst(cx, cy, '#fef08a', 26, 1.15);
 setTimeout(() => box.classList.remove('gold-glow'), 760);
 }
+
 function triggerCurseLockGlow(targetId, label = 'KLĄTWA') {
 const box = byId(targetId);
 if (!box) return;
@@ -1216,8 +1291,9 @@ badge.className = 'lock-overlay-badge';
 badge.innerHTML = `${SVG_ICONS.lock}<span>${label}</span>`;
 box.appendChild(badge);
 const r = box.getBoundingClientRect();
-spawnShockwave(r.left + r.width * 0.5, r.top + r.height * 0.5, '#d8b4fe', 210, 6.5);
-spawnBurst(r.left + r.width * 0.5, r.top + r.height * 0.5, '#e9d5ff', 30, 1.15);
+const cx = r.left + r.width * 0.5, cy = r.top + r.height * 0.5;
+spawnShockwave(cx, cy, '#d8b4fe', 210, 6.5);
+spawnBurst(cx, cy, '#e9d5ff', 30, 1.15);
 setTimeout(() => badge.remove(), 980);
 setTimeout(() => box.classList.remove('curse-glow'), 820);
 }
@@ -1230,27 +1306,39 @@ const overlay = byId('enrageBannerOverlay');
 if (overlay) overlay.classList.remove('active', 'boss-enrage', 'mob-enrage', 'suppressed');
 if (typeof render === 'function' && game) render();
 }
+
 function showEnrageBanner(enemyName, isBoss = false) {
 const enemyBox = byId('enemyBox');
 const overlay = byId('enrageBannerOverlay');
 if (!overlay || isBossCinematicActive() || activeMenu || enemyDefeated || playerDefeated) return;
 if (!game?.enemy || game.enemy.hp <= 0 || enemyBox?.classList.contains('defeated')) return;
-if (comboSequenceActive) { pendingEnrageBanner = { enemyName, isBoss: Boolean(isBoss) }; return; }
-hideStatusTooltip(); setDropdown(null);
+if (comboSequenceActive) {
+pendingEnrageBanner = { enemyName, isBoss: Boolean(isBoss) };
+return;
+}
+hideStatusTooltip();
+setDropdown(null);
 overlay.classList.remove('suppressed');
 syncPersistentEnrageAura();
 overlay.classList.remove('boss-enrage', 'mob-enrage', 'active');
 overlay.classList.add(isBoss ? 'boss-enrage' : 'mob-enrage');
+
 setElText('enrageBannerSub', isBoss ? '⚡ PRZECIĄŻENIE BOSSA · FURIA' : '🔥 SZAŁ WROGA · PRZYSPIESZENIE');
 setElText('enrageBannerTitle', isBoss ? `BOSS ${enemyName.toUpperCase()} WCHODZI W FURIĘ!` : `${enemyName.toUpperCase()} WPADA W SZAŁ!`);
+
 document.body.classList.add('enrage-lock-active');
 if (typeof render === 'function' && game) render();
 void overlay.offsetWidth;
 overlay.classList.add('active');
-if (settings.fx) spawnBurst(innerWidth * 0.5, innerHeight * 0.5, isBoss ? '#fb7185' : '#38bdf8', isBoss ? 95 : 55, isBoss ? 2.0 : 1.45);
-clearTimeout(enrageTimer);
-enrageTimer = setTimeout(() => clearEnrageLock(), 2150);
+if (settings.fx) {
+spawnBurst(window.innerWidth * 0.5, window.innerHeight * 0.5, isBoss ? '#fb7185' : '#38bdf8', isBoss ? 95 : 55, isBoss ? 2.0 : 1.45);
 }
+clearTimeout(enrageTimer);
+enrageTimer = setTimeout(() => {
+clearEnrageLock();
+}, 2150);
+}
+
 function flushPendingEnrageBanner() {
 const pending = pendingEnrageBanner;
 pendingEnrageBanner = null;
@@ -1258,17 +1346,19 @@ if (!pending || comboSequenceActive || enemyDefeated || playerDefeated || isBoss
 if (!game?.enemy || game.enemy.hp <= 0) return;
 showEnrageBanner(pending.enemyName, pending.isBoss);
 }
+
 function showEnemyDefeatHop(enemyName) {
 const floatLayer = byId('floatLayer');
 if (!settings.fx || activeMenu || !floatLayer) return;
 const eRect = byId('enemyBox')?.getBoundingClientRect();
-const x = eRect ? eRect.left + eRect.width * 0.54 : innerWidth * 0.65;
-const y = eRect ? eRect.top + 38 : innerHeight * 0.25;
+const x = eRect ? eRect.left + eRect.width * 0.54 : window.innerWidth * 0.65;
+const y = eRect ? eRect.top + 38 : window.innerHeight * 0.25;
 spawnShockwave(x, y, '#fde047', 145, 5);
 spawnBurst(x, y, '#fef08a', 24, 1.05);
 const el = document.createElement('div');
 el.className = 'float-num defeat-hop';
-el.style.left = `${x}px`; el.style.top = `${y}px`;
+el.style.left = `${x}px`;
+el.style.top = `${y}px`;
 el.innerHTML = `<span class="hop-swords">${SVG_ICONS.crossedSwords}</span><span>${enemyName.toUpperCase()} POKONANY</span>`;
 floatLayer.appendChild(el);
 setTimeout(() => el.remove(), 1600);
@@ -1302,7 +1392,10 @@ applyAudioVolume();
 masterGain.connect(audioCtx.destination);
 const len = Math.floor(audioCtx.sampleRate * 1.4);
 const revBuf = audioCtx.createBuffer(2, len, audioCtx.sampleRate);
-for (let ch = 0; ch < 2; ch++) { const data = revBuf.getChannelData(ch); for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.1); }
+for (let ch = 0; ch < 2; ch++) {
+const data = revBuf.getChannelData(ch);
+for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.1);
+}
 reverbNode = audioCtx.createConvolver(); reverbNode.buffer = revBuf;
 reverbWet = audioCtx.createGain(); reverbWet.gain.value = 0.44;
 reverbNode.connect(reverbWet); reverbWet.connect(masterGain);
@@ -1314,25 +1407,163 @@ const data = noiseBuffer.getChannelData(0);
 let lp = 0;
 for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; lp = lp * 0.72 + w * 0.28; data[i] = w * 0.62 + lp * 0.38; }
 }
-if (audioCtx.state === 'suspended') { audioCtx.resume().catch(() => {}); return null; }
+if (audioCtx.state === 'suspended') {
+audioCtx.resume().catch(() => {});
+return null;
+}
 return audioCtx;
-} catch { audioBroken = true; return null; }
+} catch {
+audioBroken = true;
+return null;
+}
 }
 window.addEventListener('pointerdown', () => {
 userGestureUnlocked = true;
-if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+if (audioCtx && audioCtx.state === 'suspended') {
+audioCtx.resume().catch(() => {});
+}
 }, { passive: true });
 function routeAudio(ctx, node, wet = 0) {
-try { node.connect(masterGain); if (wet > 0 && reverbNode) { const send = ctx.createGain(); send.gain.value = wet; node.connect(send); send.connect(reverbNode); } } catch {}
+try {
+node.connect(masterGain);
+if (wet > 0 && reverbNode) { const send = ctx.createGain(); send.gain.value = wet; node.connect(send); send.connect(reverbNode); }
+} catch {}
 }
-function safeAudioRun(fn) { try { const ctx = ensureAudio(); if (!ctx) return; fn(ctx, ctx.currentTime); } catch {} }
-function playThunderSound(volume = 0.85) { safeAudioRun((ctx, now) => { const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 1.5), ctx.sampleRate); const out = buf.getChannelData(0); for (let i = 0; i < out.length; i++) out[i] = Math.random() * 2 - 1; const crack = ctx.createBufferSource(); crack.buffer = buf; const cf = ctx.createBiquadFilter(); cf.type = 'bandpass'; cf.frequency.setValueAtTime(2400, now); const cg = ctx.createGain(); cg.gain.setValueAtTime(Math.max(0.001, volume * 0.95), now); cg.gain.exponentialRampToValueAtTime(0.001, now + 0.16); crack.connect(cf); cf.connect(cg); routeAudio(ctx, cg, 0.3); crack.start(now); }); }
-function playAttackSound(volume = 0.78) { safeAudioRun((ctx, now) => { const osc = ctx.createOscillator(); osc.type = 'triangle'; osc.frequency.setValueAtTime(220, now); osc.frequency.exponentialRampToValueAtTime(52, now + 0.16); const g = ctx.createGain(); g.gain.setValueAtTime(0.45 * volume, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.18); osc.connect(g); routeAudio(ctx, g, 0.2); osc.start(now); osc.stop(now + 0.19); }); }
-function playShieldSound(volume = 0.65) { safeAudioRun((ctx, now) => { const osc = ctx.createOscillator(); osc.type = 'sine'; osc.frequency.setValueAtTime(196, now); osc.frequency.exponentialRampToValueAtTime(293.66, now + 0.34); const g = ctx.createGain(); g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(volume * 0.36, now + 0.08); g.gain.exponentialRampToValueAtTime(0.001, now + 0.62); osc.connect(g); routeAudio(ctx, g, 0.35); osc.start(now); osc.stop(now + 0.65); }); }
-function playHealSound(volume = 0.65) { safeAudioRun((ctx, now) => { [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => { const s = now + i * 0.07; const osc = ctx.createOscillator(); const g = ctx.createGain(); osc.type = 'sine'; osc.frequency.setValueAtTime(freq, s); g.gain.setValueAtTime(0.001, s); g.gain.linearRampToValueAtTime(volume * 0.28, s + 0.03); g.gain.exponentialRampToValueAtTime(0.001, s + 0.45); osc.connect(g); routeAudio(ctx, g, 0.52); osc.start(s); osc.stop(s + 0.46); }); }); }
-function playBuffSound(volume = 0.65) { safeAudioRun((ctx, now) => { [261.63, 392.0, 523.25].forEach((freq, i) => { const osc = ctx.createOscillator(); osc.type = 'triangle'; osc.frequency.setValueAtTime(freq, now + i * 0.05); const g = ctx.createGain(); g.gain.setValueAtTime(0.001, now + i * 0.05); g.gain.linearRampToValueAtTime(volume * 0.22, now + 0.04 + i * 0.05); g.gain.exponentialRampToValueAtTime(0.001, now + 0.42 + i * 0.05); osc.connect(g); routeAudio(ctx, g, 0.45); osc.start(now + i * 0.05); osc.stop(now + 0.44 + i * 0.05); }); }); }
-function playPoisonSound(intensity = 1) { safeAudioRun((ctx, now) => { const osc = ctx.createOscillator(); osc.type = 'triangle'; osc.frequency.setValueAtTime(160, now); osc.frequency.exponentialRampToValueAtTime(340, now + 0.14); const g = ctx.createGain(); g.gain.setValueAtTime(0.14 * intensity, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.18); osc.connect(g); routeAudio(ctx, g, 0.35); osc.start(now); osc.stop(now + 0.2); }); }
-function playDeathSound() { safeAudioRun((ctx, now) => { [220, 165, 110, 62].forEach((freq, i) => { const s = now + i * 0.11; const osc = ctx.createOscillator(); const g = ctx.createGain(); osc.type = 'sawtooth'; osc.frequency.setValueAtTime(freq, s); g.gain.setValueAtTime(0.26, s); g.gain.exponentialRampToValueAtTime(0.001, s + 0.42); osc.connect(g); routeAudio(ctx, g, 0.55); osc.start(s); osc.stop(s + 0.44); }); }); }
+function safeAudioRun(fn) {
+try {
+const ctx = ensureAudio();
+if (!ctx) return;
+fn(ctx, ctx.currentTime);
+} catch {}
+}
+
+function playThunderSound(volume = 0.85) {
+safeAudioRun((ctx, now) => {
+const bufferSize = Math.floor(ctx.sampleRate * 1.5);
+const buf = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+const output = buf.getChannelData(0);
+for (let i = 0; i < bufferSize; i++) output[i] = Math.random() * 2 - 1;
+const crack = ctx.createBufferSource(); crack.buffer = buf;
+const crackFilter = ctx.createBiquadFilter(); crackFilter.type = 'bandpass';
+crackFilter.frequency.setValueAtTime(2400, now); crackFilter.Q.value = 1.1;
+const crackGain = ctx.createGain();
+crackGain.gain.setValueAtTime(Math.max(0.001, volume * 0.95), now);
+crackGain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+crack.connect(crackFilter); crackFilter.connect(crackGain); routeAudio(ctx, crackGain, 0.3); crack.start(now);
+const rumble = ctx.createBufferSource(); rumble.buffer = buf;
+const rumbleFilter = ctx.createBiquadFilter(); rumbleFilter.type = 'lowpass';
+rumbleFilter.frequency.setValueAtTime(260, now);
+rumbleFilter.frequency.exponentialRampToValueAtTime(48, now + 1.4);
+const rumbleGain = ctx.createGain();
+rumbleGain.gain.setValueAtTime(0.01, now);
+rumbleGain.gain.linearRampToValueAtTime(volume * 1.15, now + 0.05);
+rumbleGain.gain.exponentialRampToValueAtTime(0.001, now + 1.45);
+rumble.connect(rumbleFilter); rumbleFilter.connect(rumbleGain); routeAudio(ctx, rumbleGain, 0.5); rumble.start(now);
+const zap = ctx.createOscillator(); zap.type = 'sawtooth';
+zap.frequency.setValueAtTime(1180, now);
+zap.frequency.exponentialRampToValueAtTime(95, now + 0.19);
+const zapGain = ctx.createGain();
+zapGain.gain.setValueAtTime(0.16 * volume, now);
+zapGain.gain.exponentialRampToValueAtTime(0.001, now + 0.21);
+zap.connect(zapGain); routeAudio(ctx, zapGain, 0.25); zap.start(now); zap.stop(now + 0.22);
+});
+}
+
+function playAttackSound(volume = 0.78) {
+safeAudioRun((ctx, now) => {
+const osc = ctx.createOscillator(); osc.type = 'triangle';
+osc.frequency.setValueAtTime(220, now);
+osc.frequency.exponentialRampToValueAtTime(52, now + 0.16);
+const g = ctx.createGain();
+g.gain.setValueAtTime(0.45 * volume, now);
+g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+osc.connect(g); routeAudio(ctx, g, 0.2); osc.start(now); osc.stop(now + 0.19);
+if (noiseBuffer) {
+const whoosh = ctx.createBufferSource(); whoosh.buffer = noiseBuffer;
+const f = ctx.createBiquadFilter(); f.type = 'bandpass';
+f.frequency.setValueAtTime(1800, now);
+f.frequency.exponentialRampToValueAtTime(420, now + 0.14);
+f.Q.value = 1.6;
+const wg = ctx.createGain();
+wg.gain.setValueAtTime(0.32 * volume, now);
+wg.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+whoosh.connect(f); f.connect(wg); routeAudio(ctx, wg, 0.22); whoosh.start(now); whoosh.stop(now + 0.16);
+}
+});
+}
+
+function playShieldSound(volume = 0.65) {
+safeAudioRun((ctx, now) => {
+const lp = ctx.createBiquadFilter();
+lp.type = 'lowpass';
+lp.frequency.setValueAtTime(920, now);
+lp.frequency.exponentialRampToValueAtTime(1800, now + 0.26);
+lp.frequency.exponentialRampToValueAtTime(650, now + 0.58);
+const oscMain = ctx.createOscillator(); oscMain.type = 'sine';
+oscMain.frequency.setValueAtTime(196, now); oscMain.frequency.exponentialRampToValueAtTime(293.66, now + 0.34);
+const oscWarm = ctx.createOscillator(); oscWarm.type = 'triangle';
+oscWarm.frequency.setValueAtTime(146.83, now); oscWarm.frequency.exponentialRampToValueAtTime(220, now + 0.38);
+const gMain = ctx.createGain();
+gMain.gain.setValueAtTime(0.001, now); gMain.gain.linearRampToValueAtTime(volume * 0.36, now + 0.08); gMain.gain.exponentialRampToValueAtTime(0.001, now + 0.62);
+const gWarm = ctx.createGain();
+gWarm.gain.setValueAtTime(0.001, now); gWarm.gain.linearRampToValueAtTime(volume * 0.16, now + 0.1); gWarm.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+oscMain.connect(gMain); oscWarm.connect(gWarm); gMain.connect(lp); gWarm.connect(lp); routeAudio(ctx, lp, 0.35);
+oscMain.start(now); oscWarm.start(now); oscMain.stop(now + 0.65); oscWarm.stop(now + 0.62);
+});
+}
+
+function playHealSound(volume = 0.65) {
+safeAudioRun((ctx, now) => {
+[523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+const start = now + i * 0.07;
+const osc = ctx.createOscillator(); const gain = ctx.createGain();
+osc.type = 'sine'; osc.frequency.setValueAtTime(freq, start);
+gain.gain.setValueAtTime(0.001, start); gain.gain.linearRampToValueAtTime(volume * 0.28, start + 0.03); gain.gain.exponentialRampToValueAtTime(0.001, start + 0.45);
+osc.connect(gain); routeAudio(ctx, gain, 0.52); osc.start(start); osc.stop(start + 0.46);
+});
+});
+}
+
+function playBuffSound(volume = 0.65) {
+safeAudioRun((ctx, now) => {
+[261.63, 392.0, 523.25].forEach((freq, i) => {
+const osc = ctx.createOscillator(); osc.type = 'triangle';
+osc.frequency.setValueAtTime(freq, now + i * 0.05); osc.frequency.exponentialRampToValueAtTime(freq * 1.25, now + 0.35 + i * 0.05);
+const g = ctx.createGain();
+g.gain.setValueAtTime(0.001, now + i * 0.05); g.gain.linearRampToValueAtTime(volume * 0.22, now + 0.04 + i * 0.05); g.gain.exponentialRampToValueAtTime(0.001, now + 0.42 + i * 0.05);
+osc.connect(g); routeAudio(ctx, g, 0.45); osc.start(now + i * 0.05); osc.stop(now + 0.44 + i * 0.05);
+});
+});
+}
+
+function playPoisonSound(intensity = 1) {
+safeAudioRun((ctx, now) => {
+[0, 0.07, 0.15].forEach((dt, idx) => {
+const osc = ctx.createOscillator(); osc.type = 'triangle';
+const base = 150 + idx * 95 + Math.random() * 45;
+osc.frequency.setValueAtTime(base, now + dt); osc.frequency.exponentialRampToValueAtTime(base * 2.2, now + dt + 0.14);
+const g = ctx.createGain(); g.gain.setValueAtTime(0.001, now + dt); g.gain.linearRampToValueAtTime(0.14 * intensity, now + dt + 0.02); g.gain.exponentialRampToValueAtTime(0.001, now + dt + 0.18);
+osc.connect(g); routeAudio(ctx, g, 0.35); osc.start(now + dt); osc.stop(now + dt + 0.2);
+});
+});
+}
+
+function playDeathSound() {
+safeAudioRun((ctx, now) => {
+[220, 165, 110, 62].forEach((freq, i) => {
+const start = now + i * 0.11;
+const osc = ctx.createOscillator();
+osc.type = i < 2 ? 'sawtooth' : 'triangle';
+osc.frequency.setValueAtTime(freq, start);
+osc.frequency.exponentialRampToValueAtTime(Math.max(28, freq * 0.55), start + 0.36);
+const g = ctx.createGain();
+g.gain.setValueAtTime(0.001, start);
+g.gain.linearRampToValueAtTime(0.26, start + 0.03);
+g.gain.exponentialRampToValueAtTime(0.001, start + 0.42);
+osc.connect(g); routeAudio(ctx, g, 0.55); osc.start(start); osc.stop(start + 0.44);
+});
+});
+}
 
 function cardHoverHtml(card) {
 if (!game || !card) return '';
@@ -1354,30 +1585,123 @@ return `<div class="tt-head">${SVG_ICONS.wzmocnienie}<div><div class="tt-sub">Ef
 }
 
 const tooltipEl = byId('statusTooltip');
-function hideStatusTooltip() { tooltipAnchor = null; if (!tooltipEl) return; tooltipEl.classList.remove('open', 'danger-tt', 'mob-enrage-tt', 'boss-tt'); tooltipEl.innerHTML = ''; }
+function hideStatusTooltip() {
+tooltipAnchor = null;
+if (!tooltipEl) return;
+tooltipEl.classList.remove('open', 'danger-tt', 'mob-enrage-tt', 'boss-tt');
+tooltipEl.innerHTML = '';
+}
 function showStatusTooltip(kind, anchorEl, cardIdx = -1) {
 if (!tooltipEl || isActionLockedByBanner() || activeMenu || !game || !anchorEl || !anchorEl.isConnected) { hideStatusTooltip(); return; }
 const e = game.enemy || {};
 const plagueMult = hasRelic('plague_vial') ? 1.5 : 1;
 const mult = comboMultiplier();
-let html = '', isDanger = false, isMobEnrage = false, isBoss = false;
-if (kind === 'card' && cardIdx >= 0 && game.hand[cardIdx]) html = cardHoverHtml(game.hand[cardIdx]);
-else if (kind && kind.startsWith('relic:')) {
+let html = '';
+let isDanger = false;
+let isMobEnrage = false;
+let isBoss = false;
+if (kind === 'card' && cardIdx >= 0 && game.hand[cardIdx]) {
+html = cardHoverHtml(game.hand[cardIdx]);
+} else if (kind && kind.startsWith('relic:')) {
 const id = kind.slice(6);
-if (id === LEGENDARY_RELIC.id) html = `<div class="tt-head">${SVG_ICONS.legend}<div><div class="tt-sub" style="color:#fef08a;">LEGENDARNY · PO 35. LVL</div><div class="tt-title">${LEGENDARY_RELIC.name}</div></div></div><div class="tt-desc">${LEGENDARY_RELIC.desc}</div>`;
-else {
+if (id === LEGENDARY_RELIC.id) {
+html = `<div class="tt-head">${SVG_ICONS.legend}<div><div class="tt-sub" style="color:#fef08a;">LEGENDARNY · PO 35. LVL</div><div class="tt-title">${LEGENDARY_RELIC.name}</div></div></div><div class="tt-desc">${LEGENDARY_RELIC.desc}</div><div class="tt-formula">Bonusy: Burza + Żmija + Żelazny Splot + Zaraza · Kara wroga: +15% HP, +12% DMG.</div>`;
+} else {
 const r = RELIC_POOL.find(x => x.id === id);
-if (r) html = `<div class="tt-head">${id === 'storm_relic' ? SVG_ICONS.bolt : SVG_ICONS.poison}<div><div class="tt-sub">${r.badge}</div><div class="tt-title">${r.name}</div></div></div><div class="tt-desc">${r.desc}</div>`;
+if (r) html = `<div class="tt-head">${id === 'storm_relic' ? SVG_ICONS.bolt : SVG_ICONS.poison}<div><div class="tt-sub">${r.badge}</div><div class="tt-title">${r.name}</div></div></div><div class="tt-desc">${r.desc}</div><div class="tt-formula">Aktywne w Wieży (poziomy 11–50).</div>`;
 }
 } else {
 switch (kind) {
-case 'enemy-boss': isBoss = true; html = `<div class="tt-head">${SVG_ICONS.trophy}<div><div class="tt-sub boss-sub">BOSS</div><div class="tt-title">${e.name}</div></div></div><div class="tt-desc">HP: ${e.hp}/${e.maxHp} · DMG: ${e.dmg} · Tarcza: ${e.block || 0}</div>`; break;
-case 'reroll-hand': html = `<div class="tt-head">${SVG_ICONS.reroll}<div><div class="tt-sub">1 EN</div><div class="tt-title">Przerzuć rękę</div></div></div><div class="tt-desc">Dobierz 4 nowe karty.</div>`; break;
-case 'shop-pack': html = `<div class="tt-head">${SVG_ICONS.pack}<div><div class="tt-sub">10 złota</div><div class="tt-title">Pakiet</div></div></div><div class="tt-desc">+5 Max HP, +10 HP, +1 Siły, karta.</div>`; break;
-case 'shop-potion': html = `<div class="tt-head">${SVG_ICONS.potion}<div><div class="tt-sub">12 złota</div><div class="tt-title">Mikstura</div></div></div><div class="tt-desc">+8 Max HP, +18 HP, oczyszczenie.</div>`; break;
-case 'lethal-turn': { isDanger = true; const pred = predictEndTurnDeath(); html = `<div class="tt-head">${SVG_ICONS.skull}<div><div class="tt-sub danger-sub">Zgon</div><div class="tt-title">Otrzymasz ${pred.dmgTaken} DMG</div></div></div>`; break; }
-case 'enemy-enrage': if (e.isBoss) { isDanger = true; html = `<div class="tt-head">${SVG_ICONS.furiaBoss}<div><div class="tt-sub danger-sub">FURIA</div><div class="tt-title">+30% DMG</div></div></div>`; } else { isMobEnrage = true; html = `<div class="tt-head">${SVG_ICONS.szalMob}<div><div class="tt-sub mob-sub">SZAŁ</div><div class="tt-title">+30% DMG</div></div></div>`; } break;
-default: html = `<div class="tt-head">${SVG_ICONS.bolt}<div><div class="tt-sub">Info</div><div class="tt-title">${kind}</div></div></div>`;
+case 'enemy-boss': {
+isBoss = true;
+const tierLabel = e.isTower ? 'BOSS WIEŻY' : 'BOSS';
+html = `<div class="tt-head">${SVG_ICONS.trophy}<div><div class="tt-sub boss-sub">Rodzaj przeciwnika · ${tierLabel}</div><div class="tt-title" style="color:#fef08a;">${e.name}</div></div></div><div class="tt-desc" style="color:#fef9c3;">Silniejszy rodzaj przeciwnika: ma <strong>większą ilość HP</strong> oraz zadaje <strong>większą ilość obrażeń (DMG)</strong>.</div><div class="tt-formula" style="border-color:rgba(250,204,21,0.65);color:#fef08a;">HP: ${e.hp}/${e.maxHp} · DMG: ${e.dmg} · Tarcza: ${e.block || 0}</div>`;
+break;
+}
+case 'reroll-hand':
+html = `<div class="tt-head">${SVG_ICONS.reroll}<div><div class="tt-sub">Akcja · 1 EN</div><div class="tt-title">Przerzuć rękę</div></div></div><div class="tt-desc">Odrzuca aktualne karty z ręki do stosu kart odrzuconych i dobiera <strong>4 nowe</strong> (z automatycznym przetasowaniem talii, jeśli braknie kart).</div><div class="tt-formula">Nie resetuje Komba ani ładunku 2.5× · Działa przy blokadzie wroga.</div>`;
+break;
+case 'shop-pack':
+html = `<div class="tt-head">${SVG_ICONS.pack}<div><div class="tt-sub">Sklep · 10 złota</div><div class="tt-title">Pakiet wzmocnień i karty</div></div></div><ul class="tt-list"><li><strong>+5 Max HP</strong> na stałe</li><li>Leczy <strong>+10 HP</strong> (do nowego maksimum)</li><li><strong>+1 Siły</strong> na walkę (max 45)</li><li>Dodaje <strong>1 losową kartę</strong> do talii</li></ul>`;
+break;
+case 'shop-potion':
+html = `<div class="tt-head">${SVG_ICONS.potion}<div><div class="tt-sub">Sklep · 12 złota</div><div class="tt-title">Mikstura życia i oczyszczenia</div></div></div><ul class="tt-list"><li><strong>+${POTION_MAX_HP_BONUS} Max HP</strong> na stałe</li><li>Leczy <strong>+18 HP</strong></li><li>Zdejmuje <strong>Klątwę</strong> i zeruje <strong>Truciznę</strong> gracza</li></ul>`;
+break;
+case 'lethal-turn': {
+isDanger = true;
+const pred = predictEndTurnDeath();
+const parts = [];
+if (pred.enemyDmg > 0) parts.push(`cios wroga: ${pred.enemyDmg}`);
+if (pred.poisonDmg > 0) parts.push(`trucizna: ${pred.poisonDmg}`);
+const detail = parts.length ? ` (${parts.join(' + ')})` : '';
+html = `<div class="tt-head">${SVG_ICONS.skull}<div><div class="tt-sub danger-sub">Zagrożenie śmiertelne</div><div class="tt-title">Ten koniec tury cię zabija</div></div></div><div class="tt-desc">Otrzymasz <strong>${pred.dmgTaken}</strong> obrażeń${detail}, a Twoje HP spadnie do 0.</div><div class="tt-formula">Zagraj tarczę, leczenie lub dobij wroga przed końcem tury.</div>`;
+break;
+}
+case 'streak':
+html = `<div class="tt-head">${SVG_ICONS.bolt}<div><div class="tt-sub">Statystyka</div><div class="tt-title">Seria zwycięstw (${game.streak})</div></div></div><div class="tt-desc">Liczba pokonanych przeciwników z rzędu w obecnym runie.</div><div class="tt-formula">Porażka na dowolnym poziomie resetuje serię do 0.</div>`;
+break;
+case 'best':
+html = `<div class="tt-head">${SVG_ICONS.trophy}<div><div class="tt-sub">Rekord konta</div><div class="tt-title">Najlepsza seria (${bestStreak})</div></div></div><div class="tt-desc">Twój najwyższy wynik serii zapisany lokalnie w przeglądarce.</div><div class="tt-formula">Aktualizuje się automatycznie po każdym zwycięstwie.</div>`;
+break;
+case 'gold':
+html = `<div class="tt-head">${SVG_ICONS.gold}<div><div class="tt-sub">Ekonomia</div><div class="tt-title">Złoto (${game.gold})</div></div></div><div class="tt-desc">Wydajesz w sklepie na Pakiety (10 złota) i Mikstury (12 złota).</div><div class="tt-formula">Nagroda po walce: 14–38+ (bossowie dają +30).</div>`;
+break;
+case 'relics-lock':
+html = `<div class="tt-head">${SVG_ICONS.poison}<div><div class="tt-sub">Wieża 11–50</div><div class="tt-title">Atuty, artefakty i trucizny</div></div></div><div class="tt-desc">${game.level >= 11 ? 'Aktywne w Wieży — wzmacniają trucizny, tarcze i Kombo 2.5x.' : `Odblokują się na 11. poziomie (brakuje jeszcze ${11 - game.level} poziomów).`}</div><div class="tt-formula">Nowe atuty co 5 lvl · Legendarna Korona Splotu po 35. lvl.</div>`;
+break;
+case 'energy':
+html = `<div class="tt-head">${SVG_ICONS.bolt}<div><div class="tt-sub">Gracz</div><div class="tt-title">Energia (${game.energy}/3)</div></div></div><div class="tt-desc">Punktowy zasób na zagrywanie kart i przerzut ręki (1 EN).</div><div class="tt-formula">Odświeża się do 3/3 na początku każdej tury.</div>`;
+break;
+case 'player-buffs':
+html = `<div class="tt-head">${SVG_ICONS.obrona}<div><div class="tt-sub">Efekty tury</div><div class="tt-title">Kontra (${game.thorns}) · Regeneracja (${game.regen})</div></div></div><div class="tt-desc"><strong>Kontra</strong> odbija obrażenia po ciosie wroga. <strong>Regeneracja</strong> leczy na koniec tury.</div>`;
+break;
+case 'player-hp':
+html = `<div class="tt-head">${SVG_ICONS.leczenie}<div><div class="tt-sub">Gracz</div><div class="tt-title">Punkty życia (${game.hp}/${game.maxHp})</div></div></div><div class="tt-desc">Mikstura daje +${POTION_MAX_HP_BONUS} Max HP i leczy +18 HP.</div>`;
+break;
+case 'player-block':
+html = `<div class="tt-head">${SVG_ICONS.obrona}<div><div class="tt-sub">Obrona</div><div class="tt-title">Tarcza gracza (${game.block})</div></div></div><div class="tt-desc">Pochłania obrażenia z ciosu wroga na koniec tury.</div>`;
+break;
+case 'player-strength':
+html = `<div class="tt-head">${SVG_ICONS.atak}<div><div class="tt-sub">Atak</div><div class="tt-title">Efektywna Siła (+${Math.max(0, game.strength - game.curse)})</div></div></div><div class="tt-formula">Baza: +${game.strength} · Klątwa: -${game.curse}</div>`;
+break;
+case 'poison-player':
+html = `<div class="tt-head">${SVG_ICONS.poison}<div><div class="tt-sub">Status</div><div class="tt-title">Trucizna na Tobie (${game.playerPoison || 0})</div></div></div><div class="tt-formula">Cios na koniec tury: <strong>-${Math.round((game.playerPoison || 0) * plagueMult)} HP</strong></div>`;
+break;
+case 'curse':
+html = `<div class="tt-head">${SVG_ICONS.curse}<div><div class="tt-sub">Klątwa</div><div class="tt-title">Osłabienie Siły (-${game.curse})</div></div></div><div class="tt-desc">Obniża Twoją Siłę.</div>`;
+break;
+case 'enemy-intent':
+html = `<div class="tt-head">${SVG_ICONS.atak}<div><div class="tt-sub">Przeciwnik</div><div class="tt-title">Zamiar: Cios ${e.dmg}</div></div></div><div class="tt-formula">Tarcza wroga: ${e.block || 0}</div>`;
+break;
+case 'enemy-shield':
+html = `<div class="tt-head">${SVG_ICONS.obrona}<div><div class="tt-sub">Pancerz wroga</div><div class="tt-title">Tarcza ${e.block || 0}</div></div></div><div class="tt-desc">Przebicie, Trucizna i Kombo 2.5x ignorują tarczę.</div>`;
+break;
+case 'enemy-hp':
+html = `<div class="tt-head">${SVG_ICONS.atak}<div><div class="tt-sub">Przeciwnik</div><div class="tt-title">HP wroga (${e.hp}/${e.maxHp})</div></div></div><div class="tt-desc">Poniżej 40% HP przeciwnik wpada w FURIĘ / SZAŁ.</div>`;
+break;
+case 'enemy-reactive':
+html = `<div class="tt-head">${SVG_ICONS.bolt}<div><div class="tt-sub">Mechanika</div><div class="tt-title">Reakcja na kombo (${e.comboThreshold})</div></div></div><div class="tt-desc">Przy wysokim kombo wróg zyskuje +2 DMG, a przy 3+ kartach w turze dodaje +4 kary.</div>`;
+break;
+case 'enemy-enrage':
+if (e.isBoss) {
+isDanger = true;
+html = `<div class="tt-head">${SVG_ICONS.furiaBoss}<div><div class="tt-sub danger-sub">Furia bossa &lt;40% HP</div><div class="tt-title">Furia bossa</div></div></div><div class="tt-desc">+30% DMG, dodatkowa tarcza (+18% Max HP) i -25% otrzymanych obrażeń.</div>`;
+} else {
+isMobEnrage = true;
+html = `<div class="tt-head">${SVG_ICONS.szalMob}<div><div class="tt-sub mob-sub">Szał przeciwnika &lt;40% HP</div><div class="tt-title">Szał wroga</div></div></div><div class="tt-desc">Przeciwnik wpada w szał: <strong>+30% DMG</strong>, dodatkowa tarcza (+12% Max HP) oraz <strong>-25% otrzymanych obrażeń</strong>.</div>`;
+}
+break;
+case 'poison-enemy':
+html = `<div class="tt-head">${SVG_ICONS.poison}<div><div class="tt-sub">Status</div><div class="tt-title">Trucizna na wrogu (${e.poison || 0})</div></div></div><div class="tt-formula">Obrażenia: <strong>-${Math.round((e.poison || 0) * plagueMult)} HP</strong></div>`;
+break;
+case 'deck':
+html = `<div class="tt-head">${SVG_ICONS.wzmocnienie}<div><div class="tt-sub">Talia</div><div class="tt-title">Karty w obiegu (${game.deck.length + game.discard.length})</div></div></div><div class="tt-desc">Dobieranie: ${game.deck.length} · Odrzut: ${game.discard.length}.</div>`;
+break;
+case 'combo':
+html = `<div class="tt-head">${SVG_ICONS.bolt}<div><div class="tt-sub">Synergia</div><div class="tt-title">Kombo ${game.combo} · x${mult.toFixed(2)}</div></div></div><div class="tt-desc">Ładunek: ${game.finisherCharge || 0}/${FINISHER_NEEDED}.</div>`;
+break;
+default:
+hideStatusTooltip(); return;
 }
 }
 tooltipAnchor = anchorEl;
@@ -1386,11 +1710,17 @@ tooltipEl.classList.toggle('mob-enrage-tt', isMobEnrage);
 tooltipEl.classList.toggle('boss-tt', isBoss);
 tooltipEl.innerHTML = html;
 const r = anchorEl.getBoundingClientRect();
-const w = Math.min(345, innerWidth - 24);
+const w = Math.min(345, window.innerWidth - 24);
+const left = Math.max(12, Math.min(window.innerWidth - w - 12, r.left + r.width / 2 - w / 2));
 tooltipEl.style.width = `${w}px`;
-tooltipEl.style.left = `${Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width / 2 - w / 2))}px`;
-tooltipEl.style.top = `${Math.max(12, r.bottom + 8)}px`;
+tooltipEl.style.left = `${left}px`;
+tooltipEl.style.top = '12px';
 tooltipEl.classList.add('open');
+const rectTt = tooltipEl.getBoundingClientRect();
+const top = window.innerHeight - r.bottom > rectTt.height + 14
+  ? r.bottom + 8
+  : Math.max(12, r.top - rectTt.height - 8);
+tooltipEl.style.top = `${top}px`;
 }
 
 document.addEventListener('mouseover', (e) => {
@@ -1408,67 +1738,282 @@ if (!target || !target.isConnected || !target.contains(e.relatedTarget)) hideSta
 } catch {}
 });
 
-function dismissIntro() { hideStatusTooltip(); byId('introCurtain')?.classList.add('hide'); spawnSkyLightning(innerWidth * 0.5, innerHeight * 0.35, '#7dd3fc', 1.35); }
+function dismissIntro() {
+hideStatusTooltip();
+byId('introCurtain')?.classList.add('hide');
+spawnSkyLightning(window.innerWidth * 0.5, window.innerHeight * 0.35, '#7dd3fc', 1.35);
+}
 
 function buildDropdownListHtml(type, query = '') {
 const currentLevel = game?.level || 1;
 const q = query.trim().toLowerCase();
 if (type === 'zone') {
 const isTower = currentLevel >= 11;
-return `<div class="pop-row ${isTower ? 'is-cleared' : 'is-current'}"><div class="pop-row-left"><div class="pop-icon">${SVG_ICONS.bolt}</div><div><strong>Szlak (1–10)</strong></div></div><span>${isTower ? '✓' : 'TERAZ'}</span></div><div class="pop-row is-boss ${isTower ? 'is-current' : ''}"><div class="pop-row-left"><div class="pop-icon">${SVG_ICONS.trophy}</div><div><strong>Wieża (11–50)</strong></div></div><span class="pop-tag">OD 11 LVL</span></div>`;
+const trailCleared = isTower || Boolean(game?.completed50);
+const towerCleared = Boolean(game?.completed50);
+return `
+<div class="pop-row ${trailCleared ? 'is-cleared' : ''} ${!isTower ? 'is-current' : ''}">
+<div class="pop-row-left"><div class="pop-icon">${SVG_ICONS.bolt}</div><div><strong>Szlak (1–10)</strong>${trailCleared ? '<span class="pop-cleared">✓ UKOŃCZONO</span>' : ''}<div class="pop-sub">Rozgrzewka i budowa talii</div></div></div>
+<span class="${trailCleared ? 'pop-cleared' : 'pop-sub'}">${trailCleared ? '✓ UKOŃCZONO' : 'TERAZ'}</span>
+</div>
+<div class="pop-row is-boss ${towerCleared ? 'is-cleared' : ''} ${isTower ? 'is-current' : ''}">
+<div class="pop-row-left"><div class="pop-icon">${SVG_ICONS.trophy}</div><div><strong>Wieża (11–50)</strong>${towerCleared ? '<span class="pop-cleared">✓ UKOŃCZONO</span>' : ''}<div class="pop-sub">Trucizny, artefakty, Korona Splotu po 35. lvl</div></div></div>
+<span class="${towerCleared ? 'pop-cleared' : 'pop-tag'}">${towerCleared ? '✓ UKOŃCZONO' : (isTower ? 'AKTYWNA' : 'OD 11 LVL')}</span>
+</div>
+`;
 }
 if (type === 'enemies') {
-return [...ENEMIES, ...BOSSES, ...TOWER_BOSSES].filter(it => !q || it.name.toLowerCase().includes(q)).map(it => `<div class="pop-row"><div class="pop-row-left"><div class="pop-icon">${ENEMY_AVATARS[it.name] || SVG_ICONS.atak}</div><div><strong>${it.name}</strong><div class="pop-sub">${it.desc}</div></div></div></div>`).join('');
+const items = [
+{ name: 'Strażnik (Ścieżka)', desc: 'Kombo daje dodatkową tarczę i kontrę.', tag: 'ŚCIEŻKA', ico: SVG_ICONS.obrona, cls: 'is-current' },
+...ENEMIES.map(e => ({ name: e.name, desc: e.desc, tag: e.keepsShield ? 'TARCZA+' : 'WRÓG', ico: ENEMY_AVATARS[e.name] || SVG_ICONS.atak, cls: '' })),
+...BOSSES.map(b => ({ name: b.name, desc: b.desc, tag: 'BOSS', ico: ENEMY_AVATARS[b.name] || SVG_ICONS.trophy, cls: 'is-boss' })),
+...TOWER_BOSSES.map(b => ({ name: b.name, desc: b.desc, tag: 'WIEŻA', ico: ENEMY_AVATARS[b.name] || SVG_ICONS.trophy, cls: 'is-boss' }))
+].filter(it => !q || it.name.toLowerCase().includes(q) || it.desc.toLowerCase().includes(q) || it.tag.toLowerCase().includes(q));
+return items.length ? items.map(it => `<div class="pop-row ${it.cls}"><div class="pop-row-left"><div class="pop-icon">${it.ico}</div><div><strong>${it.name}</strong><div class="pop-sub">${it.desc}</div></div></div><span class="${it.cls === 'is-boss' ? 'pop-tag' : 'pop-sub'}">${it.tag}</span></div>`).join('') : `<div class="pop-sub">Brak wyników dla "${query}".</div>`;
 }
+const startLvl = Math.max(1, currentLevel - 1);
 const rows = [];
-for (let l = Math.max(1, currentLevel - 1); l < Math.min(MAX_LEVEL + 1, currentLevel + 9); l++) {
+for (let l = startLvl; l < Math.min(MAX_LEVEL + 1, startLvl + 10); l++) {
 const info = enemyStatsForLevel(l);
-rows.push(`<div class="pop-row ${info.isBoss ? 'is-boss' : ''} ${l === currentLevel ? 'is-current' : ''}"><div class="pop-row-left"><div class="pop-icon">${SVG_ICONS.level}</div><div><strong>Poziom ${l}</strong> · ${info.name}<div class="pop-sub">${info.hp} HP · Cios ${info.dmg}</div></div></div></div>`);
+const text = `poziom ${l} ${info.name} ${info.hp} hp`.toLowerCase();
+if (q && !text.includes(q)) continue;
+const isCurrent = l === currentLevel;
+const isCleared = l < currentLevel || Boolean(game?.completed50);
+const ico = info.isBoss ? (ENEMY_AVATARS[info.name] || SVG_ICONS.trophy) : (info.isTower ? SVG_ICONS.bolt : SVG_ICONS.level);
+rows.push(`
+<div class="pop-row ${info.isBoss ? 'is-boss' : ''} ${isCleared ? 'is-cleared' : ''} ${isCurrent ? 'is-current' : ''}">
+<div class="pop-row-left"><div class="pop-icon">${ico}</div><div><strong>Poziom ${l}</strong> · ${info.name}${isCleared ? '<span class="pop-cleared">✓ UKOŃCZONO</span>' : ''}<div class="pop-sub">${info.hp} HP · Tarcza ${info.block} · Cios ${info.dmg}</div></div></div>
+${info.isBoss ? '<span class="pop-tag">BOSS</span>' : (isCleared ? '<span class="pop-cleared">✓</span>' : (isCurrent ? '<span class="pop-sub">TERAZ</span>' : '<span class="pop-sub">ETAP</span>'))}
+</div>
+`);
 }
-return rows.join('');
+return rows.length ? rows.join('') : `<div class="pop-sub">Brak wyników dla "${query}".</div>`;
 }
+
 function renderDropdownBody(type) {
 const panel = byId('dropdownPanel');
 if (!panel) return;
-panel.innerHTML = `<div class="panel-search-wrap"><input id="panelSearchInput" class="panel-search" type="text" placeholder="Szukaj..." /></div><div id="dropdownListBody">${buildDropdownListHtml(type, panelFilterQuery)}</div>`;
+const showSearch = type === 'enemies' || type === 'levels';
+const searchHtml = showSearch
+? `<div class="panel-search-wrap"><input id="panelSearchInput" class="panel-search" type="text" placeholder="Szukaj..." autocomplete="off" /></div>`
+: '';
+panel.innerHTML = `${searchHtml}<div id="dropdownListBody">${buildDropdownListHtml(type, panelFilterQuery)}</div>`;
 const input = byId('panelSearchInput');
-if (input) { input.value = panelFilterQuery; input.addEventListener('input', (e) => { panelFilterQuery = e.target.value; setElHtml('dropdownListBody', buildDropdownListHtml(type, panelFilterQuery)); }); }
+if (input) {
+input.value = panelFilterQuery;
+input.addEventListener('input', (e) => {
+panelFilterQuery = e.target.value;
+setElHtml('dropdownListBody', buildDropdownListHtml(type, panelFilterQuery));
+});
 }
+}
+
 function setDropdown(typeOrNull) {
 const panel = byId('dropdownPanel');
 if (!panel) return;
+const menuChanged = activeMenu !== typeOrNull;
 activeMenu = typeOrNull;
+if (menuChanged) panelFilterQuery = '';
 document.body.classList.toggle('dropdown-open', Boolean(activeMenu));
 if (activeMenu) hideStatusTooltip();
+document.querySelectorAll('.pill.has-popover').forEach(pill => {
+const isActive = pill.dataset.menu === activeMenu;
+pill.classList.toggle('active', isActive);
+pill.setAttribute('aria-expanded', String(isActive));
+});
 if (!activeMenu) { panel.classList.remove('open'); panel.innerHTML = ''; return; }
+if (isMobileViewport()) {
+panel.style.top = '';
+panel.style.width = '';
+panel.style.left = '';
+panel.style.right = '';
+} else {
+const anchor = document.querySelector(`.pill.has-popover[data-menu="${activeMenu}"]`);
+if (anchor) {
+const r = anchor.getBoundingClientRect();
+const width = Math.min(440, window.innerWidth - 24);
+panel.style.top = `${Math.round(r.bottom + 10)}px`;
+panel.style.width = `${width}px`;
+panel.style.left = `${Math.max(12, Math.min(window.innerWidth - width - 12, Math.round(r.right - width)))}px`;
+panel.style.right = 'auto';
+}
+}
 renderDropdownBody(activeMenu);
 panel.classList.add('open');
 }
+
 document.querySelectorAll('.pill.has-popover').forEach(pill => pill.addEventListener('click', (e) => { if (isActionLockedByBanner()) return; e.stopPropagation(); setDropdown(activeMenu === pill.dataset.menu ? null : pill.dataset.menu); }));
 document.addEventListener('click', (e) => { if (activeMenu && !e.target?.closest?.('#dropdownPanel') && !e.target?.closest?.('.pill.has-popover')) setDropdown(null); });
+window.addEventListener('resize', () => { if (activeMenu) setDropdown(activeMenu); });
 
 const fxCanvas = byId('fxCanvas');
 const fxCtx = fxCanvas?.getContext?.('2d') || null;
 const particles = [], shockwaves = [], beams = [], bolts = [], slashes = [];
-function resizeCanvas() { if (!fxCanvas) return; fxCanvas.width = innerWidth; fxCanvas.height = innerHeight; }
-addEventListener('resize', resizeCanvas); resizeCanvas();
-function spawnBurst(x, y, color, count = 34, power = 1) { if (!settings.fx || isBossCinematicActive() || activeMenu) return; for (let i = 0; i < Math.min(count, isMobileViewport() ? 16 : count); i++) { const a = Math.random() * Math.PI * 2, sp = (2.2 + Math.random() * 7.8) * power; particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.4, life: 0.95 + Math.random() * 0.45, color, r: 3, kind: 'spark' }); } }
-function spawnShockwave(x, y, color, maxR = 230, lineWidth = 5.5) { if (!settings.fx || isBossCinematicActive() || activeMenu) return; shockwaves.push({ x, y, r: 14, maxR, color, lineWidth, life: 1.05 }); }
-function spawnSlash(x, y, angle = -0.65, color = '#fb7185', size = 135) { if (!settings.fx || isBossCinematicActive() || activeMenu) return; slashes.push({ x, y, angle, color, size, life: 1.0 }); }
-function makeBoltPoints(x1, y1, x2, y2, sway = 48, segs = 10) { const pts = [{ x: x1, y: y1 }]; for (let i = 1; i < segs; i++) pts.push({ x: x1 + (x2 - x1) * (i / segs) + (Math.random() - 0.5) * sway, y: y1 + (y2 - y1) * (i / segs) }); pts.push({ x: x2, y: y2 }); return pts; }
-function spawnBeam(x1, y1, x2, y2, color) { if (!settings.fx || isBossCinematicActive() || activeMenu) return; beams.push({ x1, y1, x2, y2, color, life: 1.15 }); }
-function spawnSkyLightning(x, targetY, color = '#38bdf8', power = 1.15, withSound = true, shakeScreen = false) { if (settings.fx && !isBossCinematicActive() && !activeMenu) { if (shakeScreen) triggerScreenShake(power >= 1.3); bolts.push({ pts: makeBoltPoints(x, 0, x, targetY, 54, 10), color, core: '#fff', life: 1.3, width: 9 }); } if (withSound) playThunderSound(0.8); }
-function screenFlash(death = false) { if (!settings.fx || isBossCinematicActive() || activeMenu) return; const el = byId('flashOverlay'); if (!el) return; el.classList.remove('go', 'death-go'); void el.offsetWidth; el.classList.add(death ? 'death-go' : 'go'); }
-function spawnFloat(x, y, text, color = '#f8fafc', lane = 'enemy') { const floatLayer = byId('floatLayer'); if (!floatLayer || !settings.fx || isBossCinematicActive() || isEnrageLocked() || activeMenu) return; const el = document.createElement('div'); el.className = 'float-num'; el.style.left = `${x}px`; el.style.top = `${y}px`; el.style.color = color; el.textContent = text; floatLayer.appendChild(el); setTimeout(() => el.remove(), 1560); }
-function startEndingFireworks() { stopEndingFireworks(); fireworksInterval = setInterval(() => spawnBurst(innerWidth * Math.random(), innerHeight * 0.35, '#fde047', 30), 820); }
-function stopEndingFireworks() { clearInterval(fireworksInterval); fireworksInterval = null; }
+let fxDpr = 1;
+function resizeCanvas() {
+if (!fxCanvas || !fxCtx) return;
+fxDpr = Math.min(window.devicePixelRatio || 1, 2);
+fxCanvas.width = Math.max(1, Math.floor(window.innerWidth * fxDpr));
+fxCanvas.height = Math.max(1, Math.floor(window.innerHeight * fxDpr));
+fxCtx.setTransform(fxDpr, 0, 0, fxDpr, 0, 0);
+}
+window.addEventListener('resize', resizeCanvas); resizeCanvas();
+
+function spawnBurst(x, y, color, count = 34, power = 1) {
+if (!settings.fx || isBossCinematicActive()) return;
+const cap = isMobileViewport() ? Math.min(count, 20) : count;
+const palette = ['#e0f2fe', '#f5d0fe', '#fef08a', '#fb7185', color];
+for (let i = 0; i < cap; i++) {
+const a = Math.random() * Math.PI * 2, sp = (2.2 + Math.random() * 7.8) * power;
+particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.4, life: 0.95 + Math.random() * 0.45, color: palette[i % palette.length], r: (2.6 + Math.random() * 4.4) * Math.min(1.3, power), kind: i % 2 === 0 ? 'star' : 'spark' });
+}
+}
+function spawnFireworkRocket() {
+if (!settings.fx) return;
+const x = window.innerWidth * (0.14 + Math.random() * 0.72);
+const y = window.innerHeight * (0.14 + Math.random() * 0.42);
+const colors = ['#fef08a', '#ff1e56', '#c026d3', '#38bdf8', '#34d399', '#fb923c'];
+const color = colors[Math.floor(Math.random() * colors.length)];
+spawnShockwave(x, y, color, 165 + Math.random() * 120, 4.5);
+const count = isMobileViewport() ? 24 : 46;
+for (let i = 0; i < count; i++) {
+const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.16;
+const sp = 2.6 + Math.random() * 6.8;
+particles.push({
+x,
+y,
+vx: Math.cos(a) * sp,
+vy: Math.sin(a) * sp - 0.6,
+life: 1.2 + Math.random() * 0.55,
+color: i % 5 === 0 ? '#ffffff' : color,
+r: 2.8 + Math.random() * 3.6,
+kind: i % 3 === 0 ? 'star' : 'spark'
+});
+}
+}
+function startEndingFireworks() {
+stopEndingFireworks();
+document.body.classList.add('ending-fireworks-active');
+spawnFireworkRocket();
+setTimeout(() => spawnFireworkRocket(), 240);
+setTimeout(() => spawnFireworkRocket(), 480);
+fireworksInterval = setInterval(() => {
+spawnFireworkRocket();
+if (!isMobileViewport() && Math.random() < 0.55) {
+setTimeout(() => spawnFireworkRocket(), 220);
+}
+}, 820);
+}
+function stopEndingFireworks() {
+clearInterval(fireworksInterval);
+fireworksInterval = null;
+document.body.classList.remove('ending-fireworks-active');
+}
+function spawnShockwave(x, y, color, maxR = 230, lineWidth = 5.5) {
+if (!settings.fx || isBossCinematicActive()) return;
+shockwaves.push({ x, y, r: 14, maxR, color, lineWidth, life: 1.05 });
+}
+function spawnSlash(x, y, angle = -0.65, color = '#fb7185', size = 135) {
+if (!settings.fx || isBossCinematicActive()) return;
+slashes.push({ x, y, angle, color, size, life: 1.0 });
+}
+function makeBoltPoints(x1, y1, x2, y2, sway = 48, segs = 10) {
+const pts = [{ x: x1, y: y1 }];
+for (let i = 1; i < segs; i++) {
+const t = i / segs;
+const jitter = (Math.random() - 0.5) * sway * (1.2 - Math.abs(t - 0.5));
+pts.push({ x: x1 + (x2 - x1) * t + jitter, y: y1 + (y2 - y1) * t + (Math.random() - 0.5) * 14 });
+}
+pts.push({ x: x2, y: y2 });
+return pts;
+}
+function spawnBeam(x1, y1, x2, y2, color) {
+if (!settings.fx || isBossCinematicActive()) return;
+beams.push({ x1, y1, x2, y2, color, life: 1.15 });
+bolts.push({ pts: makeBoltPoints(x1, y1, x2, y2, 34, 9), color: '#f5d0fe', core: '#ffffff', life: 1.2, width: 9 });
+bolts.push({ pts: makeBoltPoints(x1, y1, x2, y2, 52, 8), color: '#38bdf8', core: '#fef08a', life: 1.0, width: 5 });
+}
+function spawnSkyLightning(x, targetY, color = '#38bdf8', power = 1.15, withSound = true, shakeScreen = false) {
+if (settings.fx && !isBossCinematicActive()) {
+if (shakeScreen) triggerScreenShake(power >= 1.3);
+const startX = x + (Math.random() - 0.5) * 120;
+const pts = makeBoltPoints(startX, 0, x, targetY, 54 * Math.min(1.3, power), 11);
+bolts.push({ pts, color, core: '#ffffff', life: 1.45, width: 11.5 * Math.min(1.35, power) });
+bolts.push({ pts: makeBoltPoints(startX + (Math.random() - 0.5) * 40, 0, x, targetY, 72, 10), color: '#e879f9', core: '#fef08a', life: 1.15, width: 5.5 });
+[0.32, 0.52, 0.72].forEach((ratio) => {
+const mid = pts[Math.floor(pts.length * ratio)];
+const dir = Math.random() < 0.5 ? -1 : 1;
+bolts.push({ pts: makeBoltPoints(mid.x, mid.y, mid.x + dir * (65 + Math.random() * 65), mid.y + 55 + Math.random() * 55, 24, 5), color: '#c084fc', core: '#e0f2fe', life: 1.15, width: 4.2 });
+});
+spawnShockwave(x, targetY, '#f5d0fe', 210 * power, 5.5);
+spawnShockwave(x, targetY, '#38bdf8', 275 * power, 4.0);
+spawnSlash(x, targetY, -0.55 + Math.random() * 0.4, '#fef08a', 145 * power);
+spawnBurst(x, targetY, '#7dd3fc', 38, power * 1.15);
+}
+if (withSound) playThunderSound(0.9 * Math.min(1.25, power));
+}
+function screenFlash(death = false) {
+if (!settings.fx || isBossCinematicActive()) return;
+const el = byId('flashOverlay'); if (!el) return;
+el.classList.remove('go', 'death-go'); void el.offsetWidth;
+el.classList.add(death ? 'death-go' : 'go');
+}
+function spawnFloat(x, y, text, color = '#f8fafc', lane = 'enemy') {
+const floatLayer = byId('floatLayer');
+if (!floatLayer || !settings.fx || isBossCinematicActive() || isEnrageLocked() || activeMenu) return;
+const slot = floatQueues[lane] || 0; floatQueues[lane] = slot + 1;
+setTimeout(() => {
+if (isBossCinematicActive() || isEnrageLocked() || activeMenu || !floatLayer.isConnected) { floatQueues[lane] = Math.max(0, (floatQueues[lane] || 1) - 1); return; }
+const el = document.createElement('div'); el.className = 'float-num'; el.style.left = `${x}px`; el.style.top = `${y}px`; el.style.color = color; el.textContent = text;
+floatLayer.appendChild(el);
+setTimeout(() => { el.remove(); floatQueues[lane] = Math.max(0, (floatQueues[lane] || 1) - 1); }, 1560);
+}, slot * 360);
+}
+function drawStar(ctx, x, y, r, color) {
+ctx.save(); ctx.translate(x, y); ctx.fillStyle = color; ctx.beginPath();
+for (let i = 0; i < 8; i++) {
+const rad = i % 2 === 0 ? r * 1.65 : r * 0.45;
+const a = (i * Math.PI) / 4;
+if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+}
+ctx.closePath(); ctx.fill(); ctx.restore();
+}
 (function loopFx() {
 if (fxCtx && fxCanvas) {
 try {
-fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
-for (let i = shockwaves.length - 1; i >= 0; i--) { const s = shockwaves[i]; s.r += (s.maxR - s.r) * 0.14; s.life -= 0.032; if (s.life <= 0) { shockwaves.splice(i, 1); continue; } fxCtx.strokeStyle = s.color; fxCtx.beginPath(); fxCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2); fxCtx.stroke(); }
-for (let i = bolts.length - 1; i >= 0; i--) { const b = bolts[i]; b.life -= 0.05; if (b.life <= 0) { bolts.splice(i, 1); continue; } fxCtx.strokeStyle = b.color; fxCtx.lineWidth = 5; fxCtx.beginPath(); b.pts.forEach((p, idx) => idx ? fxCtx.lineTo(p.x, p.y) : fxCtx.moveTo(p.x, p.y)); fxCtx.stroke(); }
-for (let i = particles.length - 1; i >= 0; i--) { const p = particles[i]; p.x += p.vx; p.y += p.vy; p.life -= 0.03; if (p.life <= 0) { particles.splice(i, 1); continue; } fxCtx.fillStyle = p.color; fxCtx.fillRect(p.x, p.y, 4, 4); }
+fxCtx.setTransform(fxDpr, 0, 0, fxDpr, 0, 0);
+fxCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+for (let i = shockwaves.length - 1; i >= 0; i--) {
+const s = shockwaves[i]; s.r += (s.maxR - s.r) * 0.14; s.life -= 0.032;
+if (s.life <= 0) { shockwaves.splice(i, 1); continue; }
+fxCtx.save(); fxCtx.globalAlpha = Math.min(1, s.life * 0.9); fxCtx.strokeStyle = s.color; fxCtx.lineWidth = s.lineWidth * s.life; fxCtx.shadowBlur = 18; fxCtx.shadowColor = s.color; fxCtx.beginPath(); fxCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2); fxCtx.stroke(); fxCtx.restore();
+}
+for (let i = beams.length - 1; i >= 0; i--) {
+const b = beams[i]; b.life -= 0.045;
+if (b.life <= 0) { beams.splice(i, 1); continue; }
+fxCtx.save(); fxCtx.globalAlpha = Math.min(1, b.life * 0.85); fxCtx.strokeStyle = b.color; fxCtx.lineCap = 'round'; fxCtx.shadowBlur = 24; fxCtx.shadowColor = b.color; fxCtx.lineWidth = 10 * b.life; fxCtx.beginPath(); fxCtx.moveTo(b.x1, b.y1); fxCtx.lineTo(b.x2, b.y2); fxCtx.stroke(); fxCtx.restore();
+}
+for (let i = slashes.length - 1; i >= 0; i--) {
+const sl = slashes[i]; sl.life -= 0.06;
+if (sl.life <= 0) { slashes.splice(i, 1); continue; }
+const a = Math.min(1, sl.life);
+fxCtx.save(); fxCtx.translate(sl.x, sl.y); fxCtx.rotate(sl.angle); fxCtx.globalAlpha = a; fxCtx.shadowBlur = 26; fxCtx.shadowColor = sl.color; fxCtx.strokeStyle = sl.color; fxCtx.lineWidth = 14 * a; fxCtx.lineCap = 'round'; fxCtx.beginPath(); fxCtx.moveTo(-sl.size, 0); fxCtx.quadraticCurveTo(0, -24, sl.size, 0); fxCtx.stroke(); fxCtx.strokeStyle = '#ffffff'; fxCtx.lineWidth = 5 * a; fxCtx.beginPath(); fxCtx.moveTo(-sl.size * 0.85, 0); fxCtx.quadraticCurveTo(0, -20, sl.size * 0.85, 0); fxCtx.stroke(); fxCtx.restore();
+}
+for (let i = bolts.length - 1; i >= 0; i--) {
+const bt = bolts[i]; bt.life -= 0.044;
+if (bt.life <= 0) { bolts.splice(i, 1); continue; }
+const alpha = Math.min(1, bt.life);
+fxCtx.save(); fxCtx.lineCap = 'round'; fxCtx.lineJoin = 'round'; fxCtx.shadowBlur = 28; fxCtx.shadowColor = bt.color; fxCtx.globalAlpha = alpha * 0.52; fxCtx.strokeStyle = bt.color; fxCtx.lineWidth = (bt.width || 9) * 2.4 * alpha; fxCtx.beginPath(); bt.pts.forEach((p, idx) => idx === 0 ? fxCtx.moveTo(p.x, p.y) : fxCtx.lineTo(p.x, p.y)); fxCtx.stroke(); fxCtx.globalAlpha = alpha * 0.95; fxCtx.strokeStyle = bt.color; fxCtx.lineWidth = (bt.width || 9) * alpha; fxCtx.beginPath(); bt.pts.forEach((p, idx) => idx === 0 ? fxCtx.moveTo(p.x, p.y) : fxCtx.lineTo(p.x, p.y)); fxCtx.stroke(); fxCtx.globalAlpha = alpha; fxCtx.strokeStyle = bt.core || '#ffffff'; fxCtx.lineWidth = Math.max(2, (bt.width || 9) * 0.36 * alpha); fxCtx.beginPath(); bt.pts.forEach((p, idx) => idx === 0 ? fxCtx.moveTo(p.x, p.y) : fxCtx.lineTo(p.x, p.y)); fxCtx.stroke(); const tip = bt.pts[bt.pts.length - 1]; drawStar(fxCtx, tip.x, tip.y, 13 * alpha, '#fef08a'); fxCtx.restore();
+}
+for (let i = particles.length - 1; i >= 0; i--) {
+const p = particles[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.08; p.life -= 0.025;
+if (p.life <= 0) { particles.splice(i, 1); continue; }
+fxCtx.save(); fxCtx.globalAlpha = Math.max(0, p.life);
+if (p.kind === 'star') drawStar(fxCtx, p.x, p.y, p.r * p.life, p.color);
+else { fxCtx.strokeStyle = p.color; fxCtx.lineWidth = Math.max(1.5, p.r * 0.65); fxCtx.beginPath(); fxCtx.moveTo(p.x, p.y); fxCtx.lineTo(p.x - p.vx * 2.2, p.y - p.vy * 2.2); fxCtx.stroke(); }
+fxCtx.restore();
+}
 } catch {}
 }
 requestAnimationFrame(loopFx);
@@ -1476,24 +2021,91 @@ requestAnimationFrame(loopFx);
 
 function syncDifficultyUi() {
 const diff = settings.difficulty || 'normal';
-['easy', 'normal', 'hard'].forEach(k => { const b = byId(`diff${k[0].toUpperCase()}${k.slice(1)}`); if (b) b.classList.toggle('primary', k === diff); });
+const map = { easy: 'diffEasy', normal: 'diffNormal', hard: 'diffHard' };
+Object.entries(map).forEach(([key, id]) => {
+const btn = byId(id);
+if (!btn) return;
+const active = key === diff;
+btn.classList.toggle('primary', active);
+btn.setAttribute('aria-pressed', String(active));
+});
 }
-function setDifficulty(diff) { if (!['easy', 'normal', 'hard'].includes(diff)) return; settings.difficulty = diff; settings.hard = diff === 'hard'; safeStorageSet(SETTINGS_KEY, JSON.stringify(settings)); syncDifficultyUi(); }
-function saveSettings() { settings.sound = Boolean(byId('optSound')?.checked); settings.sfxMuted = Boolean(byId('optSfx')?.checked); settings.fx = Boolean(byId('optFx')?.checked); settings.volume = Number(byId('optVolume')?.value ?? 100); setElText('optVolumeVal', `${settings.volume}%`); safeStorageSet(SETTINGS_KEY, JSON.stringify(settings)); syncDifficultyUi(); syncVolumeUiState(); applyAudioVolume(); }
-function openSettings() { if (isActionLockedByBanner()) return; byId('settingsModal')?.classList.add('open'); }
-function closeModal(id) { hideStatusTooltip(); byId(id)?.classList.remove('open', 'ending-mode'); if (id === 'rewardModal') { stopEndingFireworks(); setElHtml('modalExtraButtons', ''); } }
-function cancelClassModal() { if (!classModalAllowCancel || isPlayerDead()) return; closeModal('classModal'); forceUnlockUi(); }
+function setDifficulty(diff) {
+if (!['easy', 'normal', 'hard'].includes(diff)) return;
+settings.difficulty = diff;
+settings.hard = diff === 'hard';
+safeStorageSet(SETTINGS_KEY, JSON.stringify(settings));
+syncDifficultyUi();
+if (game?.enemy) {
+const maxHpSafe = Math.max(1, Number(game.enemy.maxHp) || 1);
+const ratio = game.enemy.hp > 0 ? game.enemy.hp / maxHpSafe : 1;
+const refreshed = enemyStatsForLevel(game.level, 'normal', game.relics);
+game.enemy.maxHp = Math.max(1, refreshed.maxHp);
+game.enemy.hp = Math.max(1, Math.min(game.enemy.maxHp, Math.round(game.enemy.maxHp * ratio)));
+game.enemy.dmg = refreshed.dmg;
+persistGame();
+render();
+}
+}
+function saveSettings() {
+settings.sound = Boolean(byId('optSound')?.checked);
+settings.sfxMuted = Boolean(byId('optSfx')?.checked);
+settings.fx = Boolean(byId('optFx')?.checked);
+settings.hard = settings.difficulty === 'hard';
+settings.volume = Number(byId('optVolume')?.value ?? 100);
+setElText('optVolumeVal', `${settings.volume}%`);
+safeStorageSet(SETTINGS_KEY, JSON.stringify(settings));
+syncDifficultyUi(); syncVolumeUiState(); applyAudioVolume(); syncPersistentEnrageAura();
+}
+function openSettings() {
+if (isActionLockedByBanner()) return;
+hideStatusTooltip(); setDropdown(null);
+const vol = settings.volume ?? 100;
+if (byId('optSound')) byId('optSound').checked = settings.sound;
+if (byId('optSfx')) byId('optSfx').checked = Boolean(settings.sfxMuted);
+if (byId('optFx')) byId('optFx').checked = settings.fx;
+if (byId('optVolume')) byId('optVolume').value = vol;
+setElText('optVolumeVal', `${vol}%`);
+syncDifficultyUi(); syncVolumeUiState();
+byId('settingsModal')?.classList.add('open');
+}
+function closeModal(id) {
+hideStatusTooltip();
+const modal = byId(id);
+modal?.classList.remove('open', 'ending-mode');
+if (id === 'rewardModal') {
+stopEndingFireworks();
+setElHtml('modalExtraButtons', '');
+}
+}
+function cancelClassModal() {
+if (!classModalAllowCancel || isPlayerDead()) return;
+closeModal('classModal');
+forceUnlockUi();
+if (!game) {
+const saved = safeStorageGet(SAVE_KEY);
+if (saved) { try { game = normalizeGameState(JSON.parse(saved)); } catch { game = null; } }
+if (game && game.hp > 0) { playerDefeated = false; render(); setLog('Anulowano zmianę ścieżki — przywrócono zapisany run.'); }
+}
+}
 function openClassModal(force = false, allowCancel = true) {
 if (isActionLockedByBanner()) forceUnlockUi();
+hideStatusTooltip(); setDropdown(null);
 if (force) safeStorageRemove(SAVE_KEY);
-classModalAllowCancel = !(force || isPlayerDead()) && Boolean(allowCancel);
+const mustPick = Boolean(force || isPlayerDead());
+classModalAllowCancel = mustPick ? false : Boolean(allowCancel);
+[byId('classCancelBtn'), byId('classCancelBottomBtn')].forEach(btn => {
+if (!btn) return;
+btn.disabled = !classModalAllowCancel;
+btn.style.display = classModalAllowCancel ? '' : 'none';
+});
 const box = byId('classChoices');
 if (!box) return;
 box.innerHTML = '';
 CLASSES.forEach(cls => {
 const b = document.createElement('button');
 b.className = 'card';
-b.innerHTML = `<div class="card-title">${cls.name}</div><div class="card-desc">${cls.desc}<br><strong>${cls.perk}</strong></div>`;
+b.innerHTML = `<div class="card-title">${cls.name}</div><div class="card-desc">${cls.desc}<br><strong>${cls.perk}</strong><br>Start: ${cls.hp} HP, +${cls.strength} Siły</div>`;
 b.onclick = () => { closeModal('classModal'); startNewRun(cls); };
 box.appendChild(b);
 });
@@ -1511,53 +2123,113 @@ function hasLegendaryCrown(relics = game?.relics) { return Array.isArray(relics)
 function enemyStatsForLevel(level, pathBonus = 'normal', relics = game?.relics) {
 const isTower = level >= 11;
 const isBoss = level % 5 === 0 || (isTower && level % 10 === 0) || level === MAX_LEVEL;
+const crownPenaltyHp = hasLegendaryCrown(relics) ? 1.22 : 1;
+const crownPenaltyDmg = hasLegendaryCrown(relics) ? 1.18 : 1;
 const diffMult = settings.difficulty === 'easy' ? 0.55 : (settings.difficulty === 'hard' ? 1.55 : 1.15);
-const src = level === MAX_LEVEL ? TOWER_BOSSES[4] : (isBoss ? BOSSES[(level / 5 - 1) % BOSSES.length] : ENEMIES[(level - 1) % ENEMIES.length]);
-const maxHp = Math.max(1, Math.round((isBoss ? 120 + level * 20 : 44 + level * 9.8) * diffMult));
-const dmg = Math.round((isBoss ? 22 + level * 3.1 : 11 + level * 2.35) * diffMult);
-return { name: src.name, role: src.role, desc: src.desc, keepsShield: Boolean(isBoss || isTower || src.keepsShield), isBoss, isTower, reactive: isBoss || isTower, comboThreshold: 3, pattern: src.pattern, hp: maxHp, maxHp, dmg, block: isBoss ? 16 : 0, poison: 0, enraged: false };
+const towerMult = isTower ? (settings.difficulty === 'easy' ? 1.12 : 1.42) : 1;
+const mult = diffMult * (pathBonus === 'elite' ? 1.28 : 1) * towerMult;
+const softLevel = level <= 5 ? level : 5 + Math.pow(level - 5, 0.98);
+let src;
+if (level === MAX_LEVEL) src = TOWER_BOSSES[TOWER_BOSSES.length - 1];
+else if (level === 45) src = TOWER_BOSSES[3];
+else if (level === 40) src = { ...TOWER_BOSSES[2], name: 'Tytan Otchłani XL' };
+else if (isTower && isBoss) src = TOWER_BOSSES[Math.min(TOWER_BOSSES.length - 2, Math.floor((level - 1) / 10))];
+else if (isBoss) src = BOSSES[Math.floor(level / 5 - 1) % BOSSES.length];
+else src = ENEMIES[(level - 1) % ENEMIES.length];
+const maxHp = Math.max(1, Math.round((isBoss ? 120 + softLevel * 20 : 44 + softLevel * 9.8) * mult * crownPenaltyHp));
+const dmg = Math.round((isBoss ? 22 + softLevel * 3.1 : 11 + softLevel * 2.35) * mult * crownPenaltyDmg);
+const pattern = isTower ? (level % 2 === 0 ? 'klatwa' : 'blokada') : src.pattern;
+const shieldBase = isBoss ? 16 + Math.round(level * 1.25) : (isTower || src.keepsShield ? 10 + Math.round(level * 0.75) : 0);
+return { name: src.name, role: src.role, desc: src.desc, keepsShield: Boolean(isBoss || isTower || src.keepsShield), isBoss, isTower, reactive: isBoss || isTower || src.name === 'Szept Otchłani', comboThreshold: isTower ? 3 : 4, pattern, hp: maxHp, maxHp, dmg, block: shieldBase, poison: 0, enraged: false };
 }
 function normalizeGameState(raw) {
 if (!raw || typeof raw !== 'object') return null;
 const cls = CLASSES.find(c => c.id === raw.classId) || CLASSES[0];
 const level = Math.max(1, Math.min(MAX_LEVEL, Number(raw.level) || 1));
 const relics = Array.isArray(raw.relics) ? raw.relics.filter(Boolean) : [];
-const enemy = raw.enemy ? { ...enemyStatsForLevel(level, 'normal', relics), ...raw.enemy } : enemyStatsForLevel(level, 'normal', relics);
+const baseEnemy = enemyStatsForLevel(level, 'normal', relics);
+const enemy = raw.enemy && typeof raw.enemy === 'object' ? { ...baseEnemy, ...raw.enemy } : baseEnemy;
+enemy.maxHp = Math.max(1, Number(enemy.maxHp) || baseEnemy.maxHp);
+enemy.hp = Math.max(0, Math.min(enemy.maxHp, Number(enemy.hp) ?? enemy.maxHp));
+const maxHp = Math.max(10, Number(raw.maxHp) || cls.hp);
+const deck = Array.isArray(raw.deck) && raw.deck.length ? raw.deck.map(c => stampCardUid({ ...c })) : starterDeckFor(cls.id);
+const hand = Array.isArray(raw.hand) ? raw.hand.slice(0, 4).map(c => c ? stampCardUid({ ...c }) : null) : [];
+const discard = Array.isArray(raw.discard) ? raw.discard.map(c => stampCardUid({ ...c })) : [];
+const handUids = new Set(hand.filter(Boolean).map(c => c._uid));
+const rawLock = raw.lockedCardUid || null;
+const lockedCardUid = rawLock && handUids.has(rawLock) ? rawLock : null;
 return {
-classId: cls.id, className: cls.name, level, streak: Number(raw.streak) || 0, gold: Number(raw.gold) || 0,
-hp: Number(raw.hp) || cls.hp, maxHp: Number(raw.maxHp) || cls.hp, strength: Number(raw.strength) || 0, curse: Number(raw.curse) || 0,
-playerPoison: Number(raw.playerPoison) || 0, thorns: Number(raw.thorns) || 0, regen: Number(raw.regen) || 0,
-finisherCharge: Number(raw.finisherCharge) || 0, relics, completed50: Boolean(raw.completed50), legendTitle: Boolean(raw.legendTitle),
-deck: Array.isArray(raw.deck) && raw.deck.length ? raw.deck.map(c => stampCardUid({ ...c })) : starterDeckFor(cls.id),
-hand: Array.isArray(raw.hand) ? raw.hand.slice(0, 4).map(c => c ? stampCardUid({ ...c }) : null) : [],
-discard: Array.isArray(raw.discard) ? raw.discard.map(c => stampCardUid({ ...c })) : [],
-lockedCardUid: raw.lockedCardUid || null, energy: Number(raw.energy ?? 3), block: Number(raw.block) || 0,
-combo: Number(raw.combo) || 0, lastCardType: raw.lastCardType || null, cardsPlayedThisTurn: Number(raw.cardsPlayedThisTurn) || 0, enemy
+classId: cls.id, className: raw.className || cls.name, level,
+streak: Math.max(0, Number(raw.streak) || 0), gold: Math.max(0, Number(raw.gold) || 0),
+hp: Math.max(1, Math.min(maxHp, Number(raw.hp) || cls.hp)), maxHp,
+strength: Math.max(0, Number(raw.strength) || 0), curse: Math.max(0, Math.min(3, Number(raw.curse) || 0)),
+playerPoison: Math.max(0, Number(raw.playerPoison) || 0), thorns: Math.max(0, Number(raw.thorns) || 0), regen: Math.max(0, Number(raw.regen) || 0),
+finisherCharge: Math.max(0, Math.min(FINISHER_NEEDED, Number(raw.finisherCharge) || 0)),
+relics, completed50: Boolean(raw.completed50), legendTitle: Boolean(raw.legendTitle),
+deck, hand, discard,
+lockedCardUid, energy: Math.max(0, Math.min(3, Number(raw.energy) ?? 3)),
+block: Math.max(0, Number(raw.block) || 0), combo: Math.max(0, Number(raw.combo) || 0),
+lastCardType: raw.lastCardType || null, cardsPlayedThisTurn: Math.max(0, Number(raw.cardsPlayedThisTurn) || 0), enemy
 };
 }
+
 function startNewRun(cls, opts = {}) {
 if (!cls) return;
+const isLegendRestart = Boolean(opts.asLegend);
 hideStatusTooltip(); setDropdown(null); forceUnlockUi(); stopScreenShake(); stopEndingFireworks();
+byId('enrageBannerOverlay')?.classList.remove('suppressed');
 enemyDefeated = false; playerDefeated = false; victoryTriggered = false;
+byId('enemyBox')?.classList.remove('defeated');
+byId('playerBox')?.classList.remove('defeated');
+lastPlayerBlock = 0;
+const prevStreak = isLegendRestart ? (game?.streak || 0) : 0;
+const prevGold = isLegendRestart ? (game?.gold || 0) + 50 : 14;
+const startHp = isLegendRestart ? cls.hp + 15 : cls.hp;
+const startStr = isLegendRestart ? cls.strength + 3 : cls.strength;
 game = {
-classId: cls.id, className: cls.name, level: 1, streak: 0, gold: 14,
-hp: cls.hp, maxHp: cls.hp, strength: cls.strength, curse: 0, playerPoison: 0, thorns: 0, regen: 0,
-finisherCharge: 0, relics: [], completed50: false, legendTitle: Boolean(opts.asLegend),
-deck: starterDeckFor(cls.id), hand: [], discard: [], lockedCardUid: null, energy: 3, block: 0, combo: 0, lastCardType: null, cardsPlayedThisTurn: 0,
-enemy: enemyStatsForLevel(1)
+classId: cls.id, className: cls.name, level: 1, streak: prevStreak, gold: prevGold,
+hp: startHp, maxHp: startHp, strength: startStr, curse: 0, playerPoison: 0, thorns: 0, regen: 0,
+finisherCharge: 0, relics: [], completed50: isLegendRestart ? true : false, legendTitle: isLegendRestart,
+deck: starterDeckFor(cls.id), hand: [], discard: [],
+lockedCardUid: null, energy: 3, block: 0, combo: 0, lastCardType: null, cardsPlayedThisTurn: 0,
+enemy: enemyStatsForLevel(1, 'normal', [])
 };
-drawHand(4); persistGame(); render();
+drawHand(4); persistGame(); render(); syncPersistentEnrageAura();
+if (isLegendRestart) {
+const pRect = byId('playerBox')?.getBoundingClientRect();
+if (pRect) {
+spawnShockwave(pRect.left + pRect.width * 0.5, pRect.top + 10, '#fef08a', 260, 7);
+spawnBurst(pRect.left + pRect.width * 0.5, pRect.top + 10, '#fef08a', 48, 1.4);
+}
+playBuffSound(0.95);
+setLog('Nowa wyprawa jako LEGENDA! POGROMCA DEMONÓW SOPLU 🔥🔥🔥');
+} else {
+setLog(`Rozpoczynasz jako ${cls.name}.`);
+}
 }
 function persistGame() { if (game) safeStorageSet(SAVE_KEY, JSON.stringify(game)); }
 function shuffle(arr) { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; }
-function ensureDeckHasCards() { if (game && game.deck.length === 0 && game.discard.length > 0) { game.deck = shuffle([...game.discard]); game.discard = []; } }
+function ensureDeckHasCards() {
+if (!game) return;
+if (game.deck.length === 0 && game.discard.length > 0) {
+game.deck = shuffle([...game.discard]);
+game.discard = [];
+}
+}
 function drawHand(count) {
 if (!game) return;
 game.hand = [];
-for (let i = 0; i < count; i++) { ensureDeckHasCards(); if (!game.deck.length) break; game.hand.push(stampCardUid(game.deck.pop())); }
+for (let i = 0; i < count; i++) {
+ensureDeckHasCards();
+if (game.deck.length === 0) break;
+game.hand.push(stampCardUid(game.deck.pop()));
+}
 const validHand = game.hand.filter(Boolean);
-if (game.enemy?.pattern === 'blokada' && validHand.length > 1) game.lockedCardUid = [...validHand].sort((a, b) => b.cost - a.cost)[0]._uid;
-else game.lockedCardUid = null;
+if (game.enemy?.pattern === 'blokada' && validHand.length > 1) {
+game.lockedCardUid = [...validHand].sort((a, b) => b.cost - a.cost)[0]._uid;
+setTimeout(() => triggerCurseLockGlow('playerBox', 'KARTA ZABLOKOWANA'), 120);
+} else game.lockedCardUid = null;
+handDealToken += 1;
 }
 function comboMultiplier(comboCount = game?.combo || 0) { return 1 + comboCount * (game?.classId === 'szermierz' ? 0.25 : 0.18); }
 function maxHandBaseValue() {
@@ -1569,17 +2241,39 @@ if (!c) continue;
 if (c.type === 'finisher') best = Math.max(best, (c.baseFinisher || 10) + game.combo * (c.perCombo || 8));
 else if (c.type === 'atak') best = Math.max(best, (c.val || 0) + effStr);
 else if (c.type === 'obrona') best = Math.max(best, c.val || 0);
+else if (c.type === 'leczenie') best = Math.max(best, (c.heal || 0) + (c.val || 0));
 }
 return Math.round(best);
 }
-function hasRelic(id) { return Boolean(game && game.level >= 11 && Array.isArray(game.relics) && (game.relics.includes(id) || game.relics.includes(LEGENDARY_RELIC.id))); }
-function checkEnemyEnrage() {
+function hasRelic(id) {
+if (!game || game.level < 11 || !Array.isArray(game.relics)) return false;
+if (game.relics.includes(id)) return true;
+return game.relics.includes(LEGENDARY_RELIC.id) && RELIC_POOL.some(r => r.id === id);
+}
+function checkEnemyEnrage(rawLeftover = 0) {
 const e = game?.enemy; if (!e || enemyDefeated || playerDefeated || e.hp <= 0 || e.enraged) return;
-if (e.hp / Math.max(1, e.maxHp) < (settings.difficulty === 'easy' ? 0.25 : 0.4)) {
+if (rawLeftover > 0 && e.hp <= rawLeftover) return;
+const enrageThreshold = settings.difficulty === 'easy' ? 0.25 : 0.4;
+if (e.hp / Math.max(1, e.maxHp) < enrageThreshold) {
 e.enraged = true;
-e.block = (e.block || 0) + Math.round(e.maxHp * 0.15);
-e.dmg = Math.round(e.dmg * 1.3);
-showEnrageBanner(e.name, Boolean(e.isBoss));
+const hpDrop = Math.max(0, e.hp - Math.max(1, Math.round(e.hp * 0.6)));
+e.hp = Math.max(1, e.hp - hpDrop);
+const bonusShield = Math.round(e.maxHp * (e.isBoss ? 0.18 : 0.12));
+e.block = (e.block || 0) + bonusShield;
+const dmgMult = settings.difficulty === 'easy' ? 1.12 : 1.3;
+e.dmg = Math.round(e.dmg * dmgMult);
+const eRect = byId('enemyBox')?.getBoundingClientRect();
+if (eRect) {
+screenFlash(); spawnSkyLightning(eRect.left + eRect.width * 0.5, eRect.top + 35, e.isBoss ? '#ef4444' : '#38bdf8', 1.75, true, true);
+spawnShockwave(eRect.left + eRect.width * 0.5, eRect.top + 35, e.isBoss ? '#fb7185' : '#c084fc', 420, 10);
+spawnBurst(eRect.left + eRect.width * 0.5, eRect.top + 35, e.isBoss ? '#f43f5e' : '#67e8f9', 72, 1.65);
+spawnFloat(eRect.left + eRect.width * 0.5, eRect.top - 10, `${e.isBoss ? 'FURIA' : 'SZAŁ'}! -${hpDrop} HP · +${bonusShield} TARCZA`, e.isBoss ? '#fda4af' : '#67e8f9', 'enemy');
+}
+shakeEnemyAvatar();
+if (e.hp > 0 && !enemyDefeated) {
+if (comboSequenceActive) pendingEnrageBanner = { enemyName: e.name, isBoss: Boolean(e.isBoss) };
+else showEnrageBanner(e.name, Boolean(e.isBoss));
+}
 }
 }
 function dealDamageToEnemy(dmg, pierce = false) {
@@ -1587,49 +2281,75 @@ if (!game?.enemy) return 0;
 let left = dmg;
 if (game.enemy.enraged) left = Math.max(1, Math.round(left * 0.75));
 if (!pierce && game.enemy.block > 0) { const abs = Math.min(game.enemy.block, left); game.enemy.block -= abs; left -= abs; }
+const prevHp = game.enemy.hp;
 game.enemy.hp = Math.max(0, game.enemy.hp - left);
-if (game.enemy.hp > 0 && !enemyDefeated) checkEnemyEnrage();
+if (game.enemy.hp > 0 && !enemyDefeated && prevHp > left) {
+checkEnemyEnrage(0);
+}
 return left;
 }
 
 function playExcitingFinisher(totalDmg, pRect, eRect, color = '#38bdf8', onComplete = null) {
-if (!game || !pRect || !eRect) { comboSequenceActive = false; cardPlayLocked = false; return; }
+if (!game || !pRect || !eRect) { comboSequenceActive = false; return; }
 comboAnimTimers.forEach(clearTimeout); comboAnimTimers = [];
 comboSequenceActive = true;
+pendingEnrageBanner = null;
 render();
 const ex = eRect.left + eRect.width * 0.55, ey = eRect.top + eRect.height * 0.45;
-const finishSequence = () => { comboSequenceActive = false; cardPlayLocked = false; if (typeof onComplete === 'function') onComplete(); };
+screenFlash(); triggerScreenShake(true); shakeEnemyAvatar();
+spawnShockwave(ex, ey, '#fef08a', 340, 8); spawnSkyLightning(ex, ey, color, 1.6, true, false);
+const finishSequence = () => {
+comboSequenceActive = false;
+if (typeof onComplete === 'function') onComplete();
+};
 const t1 = setTimeout(() => {
 try {
-if (!game || enemyDefeated || game.enemy.hp <= 0 || isBossCinematicActive()) { finishSequence(); render(); return; }
+if (!game || enemyDefeated || game.enemy.hp <= 0 || isBossCinematicActive()) {
+finishSequence(); pendingEnrageBanner = null; render(); return;
+}
 const dealt1 = dealDamageToEnemy(Math.round(totalDmg * 0.45), true);
+flash('enemyBox', 'hit'); shakeEnemyAvatar();
+spawnSlash(ex, ey, 0.65, '#38bdf8', 210); spawnBurst(ex, ey, '#fef08a', 48, 1.45);
 spawnFloat(ex, eRect.top - 10, `-${dealt1}`, '#fef08a', 'enemy');
-if (game.enemy.hp <= 0) { finishSequence(); onVictory(); return; }
+if (game.enemy.hp <= 0) { finishSequence(); pendingEnrageBanner = null; onVictory(); return; }
 persistGame(); render();
-} catch { finishSequence(); }
+} catch {
+finishSequence();
+}
 }, 160);
 const t2 = setTimeout(() => {
 try {
-if (!game || enemyDefeated || game.enemy.hp <= 0 || isBossCinematicActive()) { finishSequence(); render(); return; }
-const dealt2 = dealDamageToEnemy(Math.max(1, totalDmg - Math.round(totalDmg * 0.45)), true);
+if (!game || enemyDefeated || game.enemy.hp <= 0 || isBossCinematicActive()) {
+finishSequence(); pendingEnrageBanner = null; render(); return;
+}
+const extraRelic = hasRelic('storm_relic') ? Math.round(game.enemy.hp * 0.25) : 0;
+if (extraRelic > 0) triggerGoldRelicGlow('enemyBox');
+const dealt2 = dealDamageToEnemy(Math.max(1, totalDmg - Math.round(totalDmg * 0.45)) + extraRelic, true);
+screenFlash(); triggerScreenShake(true); shakeEnemyAvatar();
+spawnBeam(pRect.right, pRect.top + 30, ex, ey, '#f5d0fe'); spawnShockwave(ex, ey, '#e879f9', 390, 9);
+spawnSkyLightning(ex, ey, '#e879f9', extraRelic > 0 ? 1.95 : 1.65, true, false); spawnBurst(ex, ey, '#f5d0fe', 60, 1.6);
 spawnFloat(ex, eRect.top - 10, `KOMBO 2.5x -${dealt2}!`, '#fdba74', 'enemy');
 finishSequence();
-if (game.enemy.hp <= 0) { onVictory(); return; }
+if (game.enemy.hp <= 0) { pendingEnrageBanner = null; onVictory(); return; }
 persistGame(); render();
 flushPendingEnrageBanner();
-} catch { finishSequence(); }
+} catch {
+finishSequence();
+}
 }, 390);
 comboAnimTimers.push(t1, t2);
 }
 
 function openFinisherModal() {
 if (isActionLockedByBanner() || isPlayerDead()) return;
+hideStatusTooltip(); setDropdown(null);
+if (!game || (game.finisherCharge || 0) < FINISHER_NEEDED) return;
 const base = maxHandBaseValue(), boosted = Math.round(base * FINISHER_MULT);
 const pRect = byId('playerBox')?.getBoundingClientRect(), eRect = byId('enemyBox')?.getBoundingClientRect();
-openRewardChoices(`KOMBO 2.5x GOTOWE (${boosted})`, 'Wybierz efekt:', [
-{ title: `Obrażenia ×2.5 (${boosted} DMG)`, desc: 'Podwójny grzmot.', onClick: () => { closeModal('rewardModal'); game.finisherCharge = 0; cardPlayLocked = true; playExcitingFinisher(boosted, pRect, eRect, '#38bdf8'); } },
-{ title: `Tarcza ×2.5 (+${boosted})`, desc: 'Tarcza + kontra.', onClick: () => { closeModal('rewardModal'); game.finisherCharge = 0; game.block += boosted; game.thorns += 8; persistGame(); render(); } },
-{ title: `Leczenie ×2.5 (+${boosted})`, desc: 'Leczy HP.', onClick: () => { closeModal('rewardModal'); game.finisherCharge = 0; game.hp = Math.min(game.maxHp, game.hp + boosted); game.curse = 0; persistGame(); render(); } }
+openRewardChoices(`KOMBO 2.5x GOTOWE (baza z ręki: ${base})`, 'Wybierz efekt ×2.5:', [
+{ title: `Obrażenia ×2.5 (${boosted} DMG)`, desc: 'Potężny podwójny grzmot przebijający tarczę.', onClick: () => { closeModal('rewardModal'); game.finisherCharge = 0; playExcitingFinisher(boosted, pRect, eRect, '#38bdf8'); } },
+{ title: `Tarcza ×2.5 (+${boosted} Tarczy)`, desc: 'Gruba tarcza + 8 kontry.', onClick: () => { closeModal('rewardModal'); game.finisherCharge = 0; game.block += boosted; game.thorns += 8; triggerShieldAura(boosted); persistGame(); render(); } },
+{ title: `Leczenie ×2.5 (+${boosted} HP)`, desc: 'Leczy HP i zdejmuje klątwę.', onClick: () => { closeModal('rewardModal'); game.finisherCharge = 0; game.hp = Math.min(game.maxHp, game.hp + boosted); game.curse = 0; triggerEdgeAura('heal-burst', false); playHealSound(0.75); persistGame(); render(); } }
 ], 'Anuluj', () => closeModal('rewardModal'));
 }
 function cardPreview(card) {
@@ -1642,35 +2362,26 @@ if (card.heal) return { label: `+${card.heal} HP`, boosted: false };
 if (card.str) return { label: `+${card.str} SIŁA`, boosted: false };
 return { label: 'EFEKT', boosted: false };
 }
-
 function playCard(idx) {
 if (!game || enemyDefeated || isPlayerDead() || isActionLockedByBanner()) return;
+hideStatusTooltip(); setDropdown(null);
 const card = game.hand[idx];
 if (!card || game.energy < card.cost || (game.lockedCardUid && card._uid === game.lockedCardUid)) return;
-
-// Natychmiastowa blokada przed wielokrotnym kliknięciem (szczególnie kart za 0 EN)
-cardPlayLocked = true;
-hideStatusTooltip();
-setDropdown(null);
-
-game.energy -= card.cost;
-game.cardsPlayedThisTurn += 1;
-game.hand[idx] = null;
-
+game.energy -= card.cost; game.cardsPlayedThisTurn += 1;
 const eRect = byId('enemyBox')?.getBoundingClientRect(), pRect = byId('playerBox')?.getBoundingClientRect();
-const ex = eRect ? eRect.left + eRect.width * 0.55 : innerWidth * 0.65, ey = eRect ? eRect.top + eRect.height * 0.48 : innerHeight * 0.35;
+const ex = eRect ? eRect.left + eRect.width * 0.55 : window.innerWidth * 0.65, ey = eRect ? eRect.top + eRect.height * 0.48 : window.innerHeight * 0.35;
 const effStr = Math.max(0, game.strength - game.curse);
-
 const recycleCardIntoSlot = () => {
 if (!game) return;
 game.discard.push(card);
+game.hand[idx] = null;
 ensureDeckHasCards();
-if (game.deck.length > 0) game.hand[idx] = stampCardUid(game.deck.pop());
+if (game.deck.length > 0) { game.hand[idx] = stampCardUid(game.deck.pop()); handDealToken += 1; }
 };
-
 if (card.type === 'finisher') {
 const dmg = Math.round((card.baseFinisher + game.combo * card.perCombo) + effStr * 0.5);
 game.combo = 0;
+game.hand[idx] = null;
 render();
 playExcitingFinisher(dmg, pRect, eRect, '#f5d0fe', () => {
 if (!game) return;
@@ -1680,211 +2391,429 @@ persistGame(); render();
 });
 return;
 }
-
-const mult = comboMultiplier();
-game.combo += 1;
-game.finisherCharge = Math.min(FINISHER_NEEDED, (game.finisherCharge || 0) + 1);
-if (game.classId === 'straznik') { game.block += 2 + Math.min(4, game.combo); game.thorns += 1; }
+const mult = comboMultiplier(); game.combo += 1; game.finisherCharge = Math.min(FINISHER_NEEDED, (game.finisherCharge || 0) + 1);
+if (game.classId === 'straznik') { game.block += 2 + Math.min(4, game.combo); game.thorns += 1; triggerShieldAura(3); }
 if (card.val && card.type !== 'obrona') {
 const dealt = dealDamageToEnemy(Math.round((card.val + effStr) * mult), Boolean(card.pierce));
 flash('enemyBox', 'hit'); shakeEnemyAvatar(); playAttackSound(0.82);
+spawnSlash(ex, ey, -0.7 + Math.random() * 0.6, '#fb7185', 165); spawnSkyLightning(ex, ey, '#38bdf8', 1.15, true, false);
 spawnFloat(ex, (eRect?.top ?? ey) - 10, `-${dealt}`, '#fb7185', 'enemy');
-if (hasRelic('venom_fang') && game.enemy.hp > 0) game.enemy.poison = (game.enemy.poison || 0) + 3;
+if (hasRelic('venom_fang') && game.enemy.hp > 0) {
+game.enemy.poison = (game.enemy.poison || 0) + 3;
+triggerPoisonGlow('enemyBox', hasRelic('plague_vial') ? 1.45 : 1.1);
+spawnFloat(ex, (eRect?.top ?? ey) + 14, '+3 TRUCIZNA', '#bef264', 'enemy');
+}
 setLog(`${card.name}: ${dealt} obrażeń (x${mult.toFixed(2)}).`);
 }
-if (card.type === 'obrona' && card.val) { game.block += Math.round(card.val * mult); triggerShieldAura(card.val); }
+if (card.type === 'obrona' && card.val) { const blk = Math.round(card.val * mult); game.block += blk; triggerShieldAura(blk); }
 if (card.thorns) game.thorns += card.thorns;
-if (card.heal) { game.hp = Math.min(game.maxHp, game.hp + card.heal); flash('playerBox', 'heal-flash'); playHealSound(0.68); }
+if (card.heal) {
+game.hp = Math.min(game.maxHp, game.hp + card.heal);
+flash('playerBox', 'heal-flash'); triggerEdgeAura('heal-burst', false);
+if (pRect) spawnBurst(pRect.left + pRect.width * 0.5, pRect.top + pRect.height * 0.5, '#34d399', 28, 0.95);
+playHealSound(0.68);
+}
 if (card.regen) game.regen += card.regen;
-if (card.str) { game.strength = Math.min(45, game.strength + card.str); playBuffSound(0.68); }
+if (card.str) {
+game.strength = Math.min(45, game.strength + card.str);
+if (pRect) spawnShockwave(pRect.left + pRect.width * 0.5, pRect.top + pRect.height * 0.5, '#fbbf24', 160, 4.5);
+playBuffSound(0.68);
+}
 if (card.draw) {
 for (let i = 0; i < card.draw; i++) {
 ensureDeckHasCards();
 if (game.deck.length > 0) { const emptyIdx = game.hand.findIndex(slot => !slot); const drawn = stampCardUid(game.deck.pop()); if (emptyIdx >= 0) game.hand[emptyIdx] = drawn; else game.hand.push(drawn); }
 }
 }
-if (game.classId === 'alchemik' && game.cardsPlayedThisTurn % 3 === 0) { game.hp = Math.min(game.maxHp, game.hp + 4); game.curse = Math.max(0, game.curse - 1); }
-
+if (game.classId === 'alchemik' && game.cardsPlayedThisTurn % 3 === 0) { game.hp = Math.min(game.maxHp, game.hp + 4); game.curse = Math.max(0, game.curse - 1); triggerEdgeAura('heal-burst', false); playHealSound(0.5); }
 recycleCardIntoSlot();
-cardPlayLocked = false;
 if (game.enemy.hp <= 0) { onVictory(); return; }
 persistGame(); render();
 }
-
 function rerollHand() { if (!game || isPlayerDead() || isActionLockedByBanner() || game.energy < 1 || game.enemy.hp <= 0) return; game.energy -= 1; game.discard.push(...game.hand.filter(Boolean)); drawHand(4); persistGame(); render(); }
+
 function predictEndTurnDeath() {
-const e = game?.enemy; if (!e) return { willDie: false, dmgTaken: 0, enemyDmg: 0, poisonDmg: 0 };
-const enemyDmg = Math.max(0, (e.dmg || 0) - (game.block || 0));
-return { willDie: game.hp - enemyDmg <= 0, dmgTaken: enemyDmg, enemyDmg, poisonDmg: 0 };
+const e = game?.enemy;
+if (!e) return { willDie: false, dmgTaken: 0, enemyDmg: 0, poisonDmg: 0 };
+const plagueMult = hasRelic('plague_vial') ? 1.5 : 1;
+const enemyPoisonDmg = (e.poison || 0) > 0 ? Math.round(e.poison * plagueMult) : 0;
+if (enemyPoisonDmg > 0 && e.hp - enemyPoisonDmg <= 0) return { willDie: false, dmgTaken: 0, enemyDmg: 0, poisonDmg: 0 };
+const penaltyDmg = (e.reactive && game.cardsPlayedThisTurn >= 3) ? 4 : 0;
+const enemyDmg = Math.max(0, (e.dmg || 0) + penaltyDmg - (game.block || 0));
+let simHp = game.hp - enemyDmg;
+let simPoison = game.playerPoison || 0;
+if (e.isTower && e.pattern === 'klatwa' && settings.difficulty !== 'easy') simPoison = Math.min(12, simPoison + 1);
+const poisonDmg = simPoison > 0 ? Math.round(simPoison * plagueMult) : 0;
+simHp -= poisonDmg;
+if ((game.regen || 0) > 0 && simHp > 0) simHp = Math.min(game.maxHp, simHp + game.regen);
+return { willDie: simHp <= 0, dmgTaken: enemyDmg + poisonDmg, enemyDmg, poisonDmg };
 }
-function requestEndTurn() { if (!game || isPlayerDead() || isActionLockedByBanner() || game.enemy.hp <= 0) return; endTurn(); }
+
+function requestEndTurn() {
+if (!game || isPlayerDead() || isActionLockedByBanner() || game.enemy.hp <= 0) return;
+const pred = predictEndTurnDeath();
+if (pred.willDie) {
+const parts = [];
+if (pred.enemyDmg > 0) parts.push(`cios wroga: ${pred.enemyDmg}`);
+if (pred.poisonDmg > 0) parts.push(`trucizna: ${pred.poisonDmg}`);
+const detail = parts.length ? ` (${parts.join(' + ')})` : '';
+openRewardChoices('Uwaga — ten koniec tury cię zabija!', `Otrzymasz ok. ${pred.dmgTaken} obrażeń${detail}.`, [], 'Zostań', () => closeModal('rewardModal'));
+setElHtml('modalExtraButtons', `<button class="danger" onclick="closeModal('rewardModal'); endTurn();">Tak, zakończ turę</button>`);
+return;
+}
+endTurn();
+}
+
 function playPlayerDeathAnimation(levelReached, onDone) {
 playerDefeated = true;
+stopScreenShake();
+hideStatusTooltip();
+setDropdown(null);
+clearEnrageLock();
+byId('enrageBannerOverlay')?.classList.add('suppressed');
+syncPersistentEnrageAura();
+
+const pBox = byId('playerBox');
+pBox?.classList.add('defeated');
+triggerEdgeAura('death-burst', false);
+screenFlash(true);
+playDeathSound();
+
+const pRect = pBox?.getBoundingClientRect();
+if (pRect && settings.fx) {
+const px = pRect.left + pRect.width * 0.5;
+const py = pRect.top + pRect.height * 0.5;
+spawnShockwave(px, py, '#f43f5e', 340, 8);
+spawnBurst(px, py, '#fda4af', 64, 1.5);
+spawnFloat(px, pRect.top - 8, 'ZGON', '#fda4af', 'player');
+}
+
+document.body.classList.add('boss-cinematic-active');
 const cin = byId('bossCinematic');
 cin?.classList.add('death-mode');
-document.body.classList.add('boss-cinematic-active');
-deathTimer = setTimeout(() => { cin?.classList.remove('active', 'death-mode'); document.body.classList.remove('boss-cinematic-active'); onDone(); }, 1850);
+setElHtml('bossSwordIcon', SVG_ICONS.skull);
+setElText('bossBannerSub', `Poziom ${levelReached} · Koniec wyprawy`);
+setElText('bossBannerTitle', 'GRACZ UMIERA');
+if (cin) { cin.classList.remove('active'); void cin.offsetWidth; cin.classList.add('active'); }
+
+clearTimeout(deathTimer);
+deathTimer = setTimeout(() => {
+cin?.classList.remove('active', 'death-mode');
+document.body.classList.remove('boss-cinematic-active');
+onDone();
+}, 1850);
 }
+
 function endTurn() {
 if (!game || playerDefeated || game.enemy.hp <= 0 || game.hp <= 0) return;
-const dmgTaken = Math.max(0, game.enemy.dmg - (game.block || 0));
+const plagueMult = hasRelic('plague_vial') ? 1.5 : 1;
+if ((game.enemy.poison || 0) > 0) {
+const pDmg = Math.round(game.enemy.poison * plagueMult);
+const prevEnemyHp = game.enemy.hp;
+game.enemy.hp = Math.max(0, game.enemy.hp - pDmg);
+triggerPoisonGlow('enemyBox', plagueMult > 1 ? 1.45 : 1.1);
+const eRect = byId('enemyBox')?.getBoundingClientRect();
+if (eRect) spawnFloat(eRect.left + eRect.width * 0.55, eRect.top - 10, `-${pDmg} TRUCIZNA`, '#bef264', 'enemy');
+if (game.enemy.hp <= 0) { onVictory(); return; }
+if (!enemyDefeated && prevEnemyHp > pDmg) checkEnemyEnrage(0);
+}
+const penaltyDmg = (game.enemy.reactive && game.cardsPlayedThisTurn >= 3) ? 4 : 0;
+const dmgTaken = Math.max(0, game.enemy.dmg + penaltyDmg - (game.block || 0));
 game.hp = Math.max(0, game.hp - dmgTaken); flash('playerBox', 'hit'); playAttackSound(0.6);
-if (game.enemy.pattern === 'klatwa') game.curse = Math.min(3, game.curse + 1);
-if (game.thorns > 0) { dealDamageToEnemy(game.thorns, true); if (game.enemy.hp <= 0) { onVictory(); return; } }
-if (game.regen > 0 && game.hp > 0) game.hp = Math.min(game.maxHp, game.hp + game.regen);
+if (game.enemy.isTower && game.enemy.pattern === 'klatwa' && settings.difficulty !== 'easy') {
+game.playerPoison = Math.min(12, (game.playerPoison || 0) + 1);
+triggerPoisonGlow('playerBox', plagueMult > 1 ? 1.35 : 1.0);
+}
+if ((game.playerPoison || 0) > 0 && game.hp > 0) {
+const ppDmg = Math.round(game.playerPoison * plagueMult);
+game.hp = Math.max(0, game.hp - ppDmg);
+triggerPoisonGlow('playerBox', plagueMult > 1 ? 1.4 : 1.05);
+}
+if (game.enemy.pattern === 'klatwa') {
+game.curse = Math.min(3, game.curse + 1);
+triggerCurseLockGlow('playerBox', `KLĄTWA -${game.curse}`);
+}
+if (game.thorns > 0) {
+dealDamageToEnemy(game.thorns, true);
+shakeEnemyAvatar();
+if (game.enemy.hp <= 0) { onVictory(); return; }
+}
+if (game.regen > 0 && game.hp > 0) { game.hp = Math.min(game.maxHp, game.hp + game.regen); triggerEdgeAura('heal-burst', false); playHealSound(0.45); }
+if (game.enemy.hp <= 0) { onVictory(); return; }
 if (game.hp <= 0) {
-const deadLevel = game.level; safeStorageRemove(SAVE_KEY); render();
-playPlayerDeathAnimation(deadLevel, () => openRewardChoices('Koniec wyprawy', `Poległeś na poziomie ${deadLevel}.`, [], 'Nowa gra', () => { closeModal('rewardModal'); openClassModal(true, false); }));
+const deadLevel = game.level;
+safeStorageRemove(SAVE_KEY);
+render();
+playPlayerDeathAnimation(deadLevel, () => {
+openRewardChoices('Koniec wyprawy', `Poległeś na poziomie ${deadLevel}.`, [], 'Nowa wyprawa', () => { closeModal('rewardModal'); openClassModal(true, false); });
+});
 return;
 }
 game.discard.push(...game.hand.filter(Boolean));
-game.energy = 3; game.block = game.enemy.keepsShield ? Math.round(game.block * 0.45) : 0;
-game.thorns = 0; game.regen = 0; game.combo = 0; game.cardsPlayedThisTurn = 0;
+game.energy = 3; game.block = hasRelic('iron_crown') ? 8 : 0; game.thorns = 0; game.combo = 0; game.cardsPlayedThisTurn = 0;
+if (hasRelic('iron_crown')) { game.strength = Math.min(45, game.strength + 1); triggerShieldAura(8); }
 if (!game.enemy.keepsShield) game.enemy.block = 0;
 drawHand(4); persistGame(); render();
 }
 
-function playBossVictoryCinematic(bossName, levelNum, onDone) {
-const cin = byId('bossCinematic');
-cin?.classList.remove('death-mode');
-setElHtml('bossSwordIcon', SVG_ICONS.sword);
-setElText('bossBannerSub', `Poziom ${levelNum} · Triumf Splotu`);
-setElText('bossBannerTitle', `${bossName.toUpperCase()} POKONANY`);
-document.body.classList.add('boss-cinematic-active');
-syncPersistentEnrageAura();
-if (cin) { cin.classList.remove('active'); void cin.offsetWidth; cin.classList.add('active'); }
-clearTimeout(victoryTimer);
-victoryTimer = setTimeout(() => {
-try {
-cin?.classList.remove('active');
-document.body.classList.remove('boss-cinematic-active');
-document.body.classList.remove('enrage-lock-active');
-syncPersistentEnrageAura();
-onDone();
-} catch { forceUnlockUi(); }
-}, 2050);
+function advanceToLevel(nextLevel) {
+if (!game) return;
+enemyDefeated = false; playerDefeated = false; victoryTriggered = false;
+byId('enemyBox')?.classList.remove('defeated');
+byId('playerBox')?.classList.remove('defeated');
+lastPlayerBlock = 0;
+game.level = nextLevel; game.enemy = enemyStatsForLevel(nextLevel, 'normal', game.relics);
+game.energy = 3; game.block = hasRelic('iron_crown') ? 8 : 0; game.thorns = 0; game.combo = 0; game.cardsPlayedThisTurn = 0;
+if (hasRelic('iron_crown')) game.strength = Math.min(45, game.strength + 1);
+drawHand(4); persistGame(); render(); syncPersistentEnrageAura();
+}
+
+function showVictoryEnding(levelCleared) {
+const modal = byId('rewardModal');
+modal?.classList.add('ending-mode');
+startEndingFireworks();
+playHealSound(0.95);
+playBuffSound(0.9);
+openRewardChoices(
+'FINAŁ SPLOTU · POZIOM 50 UKOŃCZONY',
+'',
+[],
+'Zamknij',
+() => closeModal('rewardModal')
+);
+setElHtml('modalDesc', `
+<div class="legend-peak-wrap">
+<div class="peak-gold-title">NAJWYŻSZY POZIOM<br>OSIĄGNIĘTY!</div>
+<div class="legend-journey-sub">TWÓJ <span class="legend-shimmer-word">LEGENDARNY</span> POCHÓD DOBIEGŁ KOŃCA!</div>
+</div>
+`);
+setElHtml('modalExtraButtons', `
+<button class="primary" onclick="closeModal('rewardModal'); startNewRun(CLASSES.find(c => c.id === game.classId) || CLASSES[0], { asLegend: true });">Nowa gra jako LEGENDA</button>
+<button onclick="closeModal('rewardModal'); openClassModal(false, true);">Zmień ścieżkę</button>
+`);
 }
 
 function onVictory() {
 if (!game || victoryTriggered) return;
-victoryTriggered = true; enemyDefeated = true; comboSequenceActive = false; cardPlayLocked = false;
-clearTimeout(enrageTimer);
-document.body.classList.remove('enrage-lock-active');
-byId('enrageBannerOverlay')?.classList.remove('active', 'boss-enrage', 'mob-enrage');
+victoryTriggered = true;
+enemyDefeated = true;
+stopScreenShake();
+clearEnrageLock();
 byId('enrageBannerOverlay')?.classList.add('suppressed');
 syncPersistentEnrageAura();
-const defeatedName = game.enemy?.name || 'Przeciwnik';
-const wasBoss = Boolean(game.enemy?.isBoss);
-const clearedLevel = game.level;
-game.streak += 1;
-if (game.streak > bestStreak) { bestStreak = game.streak; safeStorageSet(BEST_KEY, String(bestStreak)); }
-const rewardGold = 14 + clearedLevel * 2 + (wasBoss ? 30 : 0);
-game.gold += rewardGold; game.curse = 0; game.playerPoison = 0;
-showEnemyDefeatHop(defeatedName);
-const openRewards = () => {
-if (clearedLevel >= MAX_LEVEL) {
-game.completed50 = true; game.legendTitle = true; persistGame(); render(); startEndingFireworks();
-openRewardChoices('WIEŻA UKOŃCZONA', `Pokonałeś ${defeatedName}!`, [], 'Nowa gra', () => { closeModal('rewardModal'); openClassModal(true, false); }, { endingMode: true });
+const defeatedEnemyName = game.enemy?.name || 'Przeciwnik';
+const defeatedWasBoss = Boolean(game.enemy?.isBoss);
+const levelCleared = game.level;
+const eBox = byId('enemyBox');
+eBox?.classList.add('defeated');
+showEnemyDefeatHop(defeatedEnemyName);
+game.streak += 1; bestStreak = Math.max(bestStreak, game.streak); safeStorageSet(BEST_KEY, String(bestStreak));
+const goldReward = 14 + levelCleared * 2 + (defeatedWasBoss ? 30 : 0);
+game.gold += goldReward;
+const unlockLegendary = levelCleared >= 35 && !game.relics.includes(LEGENDARY_RELIC.id);
+const unlockRelic = levelCleared >= 11 && levelCleared % 5 === 0 && !unlockLegendary;
+if (unlockLegendary) game.relics.push(LEGENDARY_RELIC.id);
+else if (unlockRelic) {
+const avail = RELIC_POOL.filter(r => !game.relics.includes(r.id));
+if (avail.length) game.relics.push(avail[Math.floor(Math.random() * avail.length)].id);
+}
+if (levelCleared >= MAX_LEVEL) game.completed50 = true;
+const isFinalEnding = levelCleared >= MAX_LEVEL;
+const showVictoryModal = () => {
+if (isFinalEnding) {
+showVictoryEnding(levelCleared);
 return;
 }
-const picks = shuffle([...CARD_POOL]).slice(0, 3);
-const choices = picks.map(c => ({ title: `${c.name} (${c.cost} EN)`, desc: c.desc, onClick: () => { game.deck.push(stampCardUid({ ...c })); advanceToNextLevel(clearedLevel, rewardGold, `${c.name} dodany.`); } }));
-openRewardChoices(`Zwycięstwo na poziomie ${clearedLevel}!`, 'Wybierz nagrodę:', choices, 'Pomiń (+8 HP)', () => { game.hp = Math.min(game.maxHp, game.hp + 8); advanceToNextLevel(clearedLevel, rewardGold, '+8 HP.'); });
+const pool = shuffle([...CARD_POOL]).slice(0, 3);
+openRewardChoices(`Zwycięstwo na poziomie ${levelCleared}!`, `+${goldReward} złota. Wybierz kartę:`, pool.map(c => ({
+title: `${c.name} (${c.cost} EN)`, desc: c.desc, onClick: () => { closeModal('rewardModal'); game.deck.push(stampCardUid({ ...c })); advanceToLevel(levelCleared + 1); }
+})), 'Pomiń i dalej', () => { closeModal('rewardModal'); advanceToLevel(levelCleared + 1); });
 };
-if (wasBoss) playBossVictoryCinematic(defeatedName, clearedLevel, openRewards);
-else setTimeout(openRewards, 560);
+if (defeatedWasBoss) {
+document.body.classList.add('boss-cinematic-active');
+const cin = byId('bossCinematic');
+cin?.classList.remove('death-mode');
+setElHtml('bossSwordIcon', SVG_ICONS.sword);
+setElText('bossBannerSub', isFinalEnding ? 'Finał Wieży · Poziom 50' : `Poziom ${levelCleared} · Boss pokonany`);
+setElText('bossBannerTitle', isFinalEnding ? 'SUWEREN SPLOTU POKONANY!' : `${defeatedEnemyName.toUpperCase()} POKONANY`);
+if (cin) { cin.classList.remove('active'); void cin.offsetWidth; cin.classList.add('active'); }
+clearTimeout(victoryTimer);
+victoryTimer = setTimeout(() => { cin?.classList.remove('active'); document.body.classList.remove('boss-cinematic-active'); showVictoryModal(); }, 2150);
+} else {
+clearTimeout(victoryTimer);
+victoryTimer = setTimeout(showVictoryModal, 480);
 }
-
-function advanceToNextLevel(clearedLevel, rewardGold, note) {
-forceUnlockUi();
-closeModal('rewardModal');
-byId('enrageBannerOverlay')?.classList.remove('suppressed');
-enemyDefeated = false; playerDefeated = false; victoryTriggered = false;
-game.level = Math.min(MAX_LEVEL, clearedLevel + 1);
-game.energy = 3; game.block = 0; game.thorns = 0; game.regen = 0; game.combo = 0; game.cardsPlayedThisTurn = 0;
-game.hp = Math.min(game.maxHp, game.hp + 8);
-game.enemy = enemyStatsForLevel(game.level);
-game.discard.push(...game.hand.filter(Boolean)); drawHand(4);
-persistGame(); render(); syncPersistentEnrageAura();
-setLog(`Poziom ${game.level}: ${note} (+${rewardGold} złota)`);
 }
-
-function openRewardChoices(title, desc, choices, actionLabel, onAction, opts = {}) {
+function openRewardChoices(title, desc, choices, actionLabel, onAction) {
 hideStatusTooltip(); setDropdown(null);
-const modal = byId('rewardModal');
-modal?.classList.toggle('ending-mode', Boolean(opts.endingMode));
 setElText('modalTitle', title); setElText('modalDesc', desc);
-const box = byId('modalChoices'); if (!box) return; box.innerHTML = '';
-choices.forEach(ch => { const b = document.createElement('button'); b.className = 'card'; b.innerHTML = `<div class="card-title">${ch.title}</div><div class="card-desc">${ch.desc}</div>`; b.onclick = ch.onClick; box.appendChild(b); });
-const act = byId('modalAction'); if (act) { act.textContent = actionLabel; act.onclick = onAction; }
-modal?.classList.add('open');
+setElHtml('modalExtraButtons', '');
+const box = byId('modalChoices');
+if (!box) return;
+box.innerHTML = '';
+box.className = choices.length >= 4 ? 'choices many' : 'choices';
+choices.forEach(ch => {
+const b = document.createElement('button'); b.className = 'card';
+b.innerHTML = `<div class="card-title">${ch.title}</div><div class="card-desc">${ch.desc}</div>`;
+b.onclick = ch.onClick; box.appendChild(b);
+});
+const act = byId('modalAction');
+if (act) { act.textContent = actionLabel; act.onclick = onAction; }
+byId('rewardModal')?.classList.add('open');
 }
-function buyShopPack() { if (!game || isPlayerDead() || isActionLockedByBanner() || game.gold < 10) return; game.gold -= 10; game.maxHp += 5; game.hp = Math.min(game.maxHp, game.hp + 10); game.strength += 1; game.deck.push(stampCardUid({ ...CARD_POOL[0] })); persistGame(); render(); }
-function buyHeal() { if (!game || isPlayerDead() || isActionLockedByBanner() || game.gold < 12) return; game.gold -= 12; game.maxHp += POTION_MAX_HP_BONUS; game.hp = Math.min(game.maxHp, game.hp + 18); game.curse = 0; persistGame(); render(); }
+function buyShopPack() {
+if (!game || isActionLockedByBanner() || game.gold < 10) return;
+game.gold -= 10; game.maxHp += 5; game.hp = Math.min(game.maxHp, game.hp + 10); game.strength = Math.min(45, game.strength + 1);
+const c = CARD_POOL[Math.floor(Math.random() * CARD_POOL.length)];
+game.deck.push(stampCardUid({ ...c }));
+const pRect = byId('playerBox')?.getBoundingClientRect();
+if (pRect) { spawnShockwave(pRect.left + pRect.width * 0.5, pRect.top + pRect.height * 0.5, '#fef08a', 170, 5); spawnBurst(pRect.left + pRect.width * 0.5, pRect.top + pRect.height * 0.5, '#fef08a', 26, 1.05); }
+playBuffSound(0.65); persistGame(); render(); setLog(`Pakiet: +5 Max HP, +10 HP, +1 Siły oraz karta ${c.name}.`);
+}
+function buyHeal() {
+if (!game || isActionLockedByBanner() || game.gold < 12) return;
+game.gold -= 12; game.maxHp += POTION_MAX_HP_BONUS; game.hp = Math.min(game.maxHp, game.hp + 18); game.curse = 0; game.playerPoison = 0;
+triggerEdgeAura('heal-burst', false); playHealSound(0.75); persistGame(); render(); setLog(`Mikstura: +${POTION_MAX_HP_BONUS} Max HP, +18 HP, zdjęto klątwę i truciznę.`);
+}
 function flash(id, cls) { const el = byId(id); if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), 560); }
-function setLog(txt) { setElText('logText', txt); }
+function setLog(msg) { setElText('logText', msg); }
 
 function renderRelics() {
-const el = byId('relicList'); if (!el) return;
-if (!game || game.level < 11) { el.textContent = `Odblokuje się na poziomie 11`; return; }
-el.textContent = game.relics.length ? game.relics.join(', ') : 'Brak';
+const wrap = byId('relicList');
+if (!wrap) return;
+if (!game || game.level < 11) { wrap.className = 'relic-chip locked status-hover'; wrap.dataset.tooltip = 'relics-lock'; wrap.textContent = 'Odblokuje się na poziomie 11'; return; }
+if (!game.relics.length) { wrap.className = 'relic-chip locked status-hover'; wrap.dataset.tooltip = 'relics-lock'; wrap.textContent = 'Brak (nowy co 5 poziomów Wieży)'; return; }
+const chips = game.relics.map(id => {
+if (id === LEGENDARY_RELIC.id) return `<span class="relic-chip legendary status-hover" data-tooltip="relic:${id}">${SVG_ICONS.legend} ${LEGENDARY_RELIC.name}</span>`;
+const r = RELIC_POOL.find(x => x.id === id);
+return r ? `<span class="relic-chip status-hover" data-tooltip="relic:${id}">${r.name}</span>` : '';
+}).filter(Boolean).join('');
+wrap.className = ''; wrap.removeAttribute('data-tooltip'); wrap.innerHTML = chips || 'Brak';
+}
+
+function handleCardTouch(e, idx) {
+const btn = e.currentTarget;
+if (!btn || btn.disabled) return;
+const now = Date.now();
+if (btn.dataset.armed === '1' && now - Number(btn.dataset.armedAt || 0) < 1600) {
+btn.dataset.armed = '0';
+hideStatusTooltip();
+playCard(idx);
+return;
+}
+document.querySelectorAll('#hand .card[data-armed="1"]').forEach(c => { c.dataset.armed = '0'; });
+btn.dataset.armed = '1';
+btn.dataset.armedAt = String(now);
+showStatusTooltip('card', btn, idx);
 }
 
 function render() {
 if (!game) return;
-const isTower = game.level >= 11;
-document.body.classList.toggle('tower-mode', isTower);
-setElText('uiZone', isTower ? 'Wieża (11–50)' : 'Szlak (1–10)');
-setElText('uiClass', game.className); setElText('uiLevel', game.level);
-setElText('uiStreak', game.streak); setElText('uiBest', bestStreak); setElText('uiGold', game.gold);
+const uiLocked = isActionLockedByBanner();
+document.body.classList.toggle('tower-mode', game.level >= 11);
+setElText('uiZone', game.level >= 11 ? 'Wieża (11–50)' : 'Szlak (1–10)');
+setElText('uiClass', game.className); setElText('uiLevel', game.level); setElText('uiStreak', game.streak); setElText('uiBest', bestStreak); setElText('uiGold', game.gold);
+const crownBanner = byId('playerCrownBanner');
+if (crownBanner) crownBanner.style.display = game.legendTitle ? 'inline-flex' : 'none';
+const effStr = Math.max(0, game.strength - game.curse), mult = comboMultiplier();
+setElText('uiEnergy', game.energy); setElText('uiHp', game.hp); setElText('uiMaxHp', game.maxHp);
+setElText('uiBlock', game.block); setElText('uiStrength', effStr);
+const pBox = byId('playerBox');
+if (pBox) {
+pBox.classList.toggle('shielded', game.block > 0);
+if (game.block > lastPlayerBlock && !enemyDefeated) {
+pBox.classList.remove('shield-pop'); void pBox.offsetWidth; pBox.classList.add('shield-pop');
+setTimeout(() => pBox.classList.remove('shield-pop'), 580);
+}
+lastPlayerBlock = game.block;
+pBox.classList.toggle('cursed', game.curse > 0);
+}
+const pred = predictEndTurnDeath();
+const lethalSkull = byId('uiLethalSkull');
+if (lethalSkull) lethalSkull.style.display = pred.willDie && game.enemy.hp > 0 ? 'inline-flex' : 'none';
+pBox?.classList.toggle('lethal-danger', Boolean(pred.willDie && game.enemy.hp > 0));
+const pPoisonBadge = byId('uiPlayerPoisonBadge');
+if (pPoisonBadge) { pPoisonBadge.style.display = (game.playerPoison || 0) > 0 ? 'inline-flex' : 'none'; pPoisonBadge.textContent = `TRUCIZNA ${game.playerPoison || 0}`; }
+const curseBadge = byId('uiCurseBadge');
+if (curseBadge) { curseBadge.style.display = game.curse > 0 ? 'inline-flex' : 'none'; curseBadge.textContent = `KLĄTWA -${game.curse}`; }
+setElText('uiPlayerBuffs', `Kontra: ${game.thorns} · Regeneracja: ${game.regen}`);
+const e = game.enemy;
+setElHtml('enemyAvatar', ENEMY_AVATARS[e.name] || SVG_ICONS.atak);
+setElText('uiEnemyName', e.name);
+const tagEl = byId('uiEnemyTag');
+if (tagEl) { tagEl.style.display = e.isBoss ? 'inline-flex' : 'none'; tagEl.textContent = e.isTower ? 'BOSS WIEŻY' : 'BOSS'; }
+const enrEl = byId('uiEnemyEnrage');
+if (enrEl) {
+enrEl.style.display = e.enraged ? 'inline-flex' : 'none';
+enrEl.classList.toggle('mob-enrage', !e.isBoss);
+setElHtml('icoEnrageBadge', e.isBoss ? SVG_ICONS.furiaBoss : SVG_ICONS.szalMob);
+setElText('uiEnemyEnrageText', e.isBoss ? 'FURIA' : 'SZAŁ');
+}
+const eShieldBadge = byId('uiEnemyShieldBadge');
+if (eShieldBadge) eShieldBadge.textContent = `TARCZA ${e.block || 0}`;
+const eReact = byId('uiEnemyReactive');
+if (eReact) eReact.style.display = e.reactive ? 'inline-flex' : 'none';
+const ePoison = byId('uiEnemyPoison');
+if (ePoison) { ePoison.style.display = (e.poison || 0) > 0 ? 'inline-flex' : 'none'; ePoison.textContent = `TRUCIZNA ${e.poison || 0}`; }
+const penalty = (e.reactive && game.cardsPlayedThisTurn >= 3) ? ' (+4 kara)' : '';
+setElText('uiIntent', `Zamiar: Cios ${e.dmg}${penalty}`); setElText('uiEnemyHp', e.hp); setElText('uiEnemyMaxHp', e.maxHp);
+setElText('uiEnemyBlock', e.block || 0); setElText('uiDeckCount', game.deck.length + game.discard.length); setElText('uiEnemyDesc', e.desc);
+byId('enemyBox')?.classList.toggle('enraged', Boolean(e.enraged));
+syncPersistentEnrageAura();
+const pBar = byId('playerHpBar'); if (pBar) pBar.style.width = `${Math.max(0, Math.min(100, (game.hp / Math.max(1, game.maxHp)) * 100))}%`;
+const eBar = byId('enemyHpBar'); if (eBar) eBar.style.width = `${Math.max(0, Math.min(100, (e.hp / Math.max(1, e.maxHp)) * 100))}%`;
+const charge = game.finisherCharge || 0, ready = charge >= FINISHER_NEEDED, base = maxHandBaseValue();
+setElText('uiFinisherStatus', `${charge} / ${FINISHER_NEEDED} kombo · baza: ${base} (×2.5 = ${Math.round(base * FINISHER_MULT)})`);
+const fFill = byId('finisherFill'); if (fFill) fFill.style.width = `${Math.min(100, (charge / FINISHER_NEEDED) * 100)}%`;
+const fBtn = byId('finisherBtn');
+if (fBtn) { fBtn.disabled = !ready || e.hp <= 0 || uiLocked; fBtn.classList.toggle('finisher-ready', ready && e.hp > 0); fBtn.textContent = ready ? `Odpal Kombo 2.5x (${Math.round(base * FINISHER_MULT)})` : `Kombo 2.5x (${charge}/${FINISHER_NEEDED})`; }
+const fNote = byId('finisherReadyNote');
+if (fNote) { fNote.textContent = ready ? '⚡ KOMBO 2.5× GOTOWE!' : `Kombo: ${charge}/${FINISHER_NEEDED}`; fNote.classList.toggle('ready', ready); }
+byId('finisherBarWrap')?.classList.toggle('ready-glow', ready && e.hp > 0);
+const comboHud = byId('comboHud');
+if (comboHud) comboHud.classList.toggle('hot', game.combo >= 3 || ready);
+setElText('comboHudVal', `${game.combo} · x${mult.toFixed(2)}`); setElText('comboHudSub', `Ładunek: ${charge}/${FINISHER_NEEDED}`);
+setElText('synergyText', `Synergia: Kombo ${game.combo} (x${mult.toFixed(2)}) · Przebicia i trucizny ignorują tarczę.`);
+const endTurnBtn = byId('endTurnBtn'); if (endTurnBtn) endTurnBtn.disabled = e.hp <= 0 || uiLocked;
+const rerollBtn = byId('rerollBtn'); if (rerollBtn) rerollBtn.disabled = game.energy < 1 || e.hp <= 0 || uiLocked;
+const packBtn = byId('shopPackBtn'); if (packBtn) packBtn.disabled = game.gold < 10 || uiLocked;
+const potBtn = byId('shopPotionBtn'); if (potBtn) potBtn.disabled = game.gold < 12 || uiLocked;
 renderRelics();
 
-const e = game.enemy;
-const effStr = Math.max(0, game.strength - game.curse);
-const mult = comboMultiplier();
-const locked = isEnrageLocked() || isBossCinematicActive() || comboSequenceActive || cardPlayLocked || isPlayerDead();
-
-setElText('uiHp', game.hp); setElText('uiMaxHp', game.maxHp); setElText('uiBlock', game.block); setElText('uiStrength', effStr); setElText('uiEnergy', game.energy);
-setElText('uiPlayerBuffs', `Kontra: ${game.thorns} · Regeneracja: ${game.regen}`);
-setElText('playerHpBar', ''); byId('playerHpBar').style.width = `${Math.max(0, Math.min(100, (game.hp / Math.max(1, game.maxHp)) * 100))}%`;
-setElText('uiEnemyName', e.name); setElHtml('enemyAvatar', ENEMY_AVATARS[e.name] || SVG_ICONS.atak);
-setElText('uiEnemyHp', e.hp); setElText('uiEnemyMaxHp', e.maxHp); setElText('uiEnemyBlock', e.block || 0); setElText('uiDeckCount', game.deck.length + game.discard.length);
-setElText('uiIntent', `Zamiar: Cios ${e.dmg}`); setElText('uiEnemyDesc', `${e.role} · ${e.desc}`);
-byId('enemyHpBar').style.width = `${Math.max(0, Math.min(100, (e.hp / Math.max(1, e.maxHp)) * 100))}%`;
-
-const fCharge = game.finisherCharge || 0, fReady = fCharge >= FINISHER_NEEDED, base = maxHandBaseValue();
-setElText('uiFinisherStatus', `${fCharge} / ${FINISHER_NEEDED} kombo · baza: ${base} -> ${Math.round(base * FINISHER_MULT)}`);
-byId('finisherBtn').disabled = !fReady || locked || e.hp <= 0;
-byId('finisherFill').style.width = `${Math.min(100, (fCharge / FINISHER_NEEDED) * 100)}%`;
-byId('endTurnBtn').disabled = locked || e.hp <= 0;
-byId('rerollBtn').disabled = locked || game.energy < 1 || e.hp <= 0;
-byId('shopPackBtn').disabled = locked || game.gold < 10;
-byId('shopPotionBtn').disabled = locked || game.gold < 12;
-setElText('comboHudVal', `${game.combo} · x${mult.toFixed(2)}`);
-
-const handEl = byId('hand'); if (!handEl) return; handEl.innerHTML = '';
-const slots = game.hand.slice(0, 4); while (slots.length < 4) slots.push(null);
+const handEl = byId('hand');
+if (!handEl) return;
+handEl.innerHTML = '';
+const slots = game.hand.length ? game.hand : [null, null, null, null];
+handEl.classList.toggle('compact-fan', slots.length > 4);
+const shouldAnimateDeal = !skipHandAnim && !isMobileViewport() && !uiLocked;
+skipHandAnim = false;
 slots.forEach((card, i) => {
-if (!card) { const emptySlot = document.createElement('div'); emptySlot.className = 'card-slot-empty'; handEl.appendChild(emptySlot); return; }
-const isLocked = Boolean(game.lockedCardUid && card._uid === game.lockedCardUid);
-const canAfford = game.energy >= card.cost;
+if (!card) { const empty = document.createElement('div'); empty.className = 'card-slot-empty'; handEl.appendChild(empty); return; }
+const locked = Boolean(game.lockedCardUid && card._uid === game.lockedCardUid);
+const canAfford = game.energy >= card.cost && !locked && e.hp > 0 && !uiLocked;
+const prev = cardPreview(card);
 const btn = document.createElement('button');
-btn.className = `card status-hover${isLocked ? ' locked' : ''}${!canAfford ? ' no-energy' : ''}`;
-btn.dataset.type = card.type; btn.dataset.tooltip = 'card'; btn.dataset.cardIdx = String(i);
-btn.disabled = locked || !canAfford || isLocked || e.hp <= 0;
-const pv = cardPreview(card);
-btn.innerHTML = `<div class="card-top"><span class="tag">${isLocked ? 'ZABLOKOWANA' : card.type.toUpperCase()}</span><span class="cost">${card.cost}</span></div><div class="card-art">${SVG_ICONS[card.type] || SVG_ICONS.atak}<span class="preview-pill">${pv.label}</span></div><div class="card-title">${card.name}</div><div class="card-desc">${card.desc}</div>`;
+btn.type = 'button';
+btn.className = `card status-hover${locked ? ' locked' : ''}${!canAfford ? ' no-energy' : ''}${shouldAnimateDeal ? ' deal-in' : ''}`;
+if (shouldAnimateDeal) btn.style.setProperty('--deal-delay', `${i * 55}ms`);
+btn.dataset.type = card.type; btn.dataset.tooltip = 'card'; btn.dataset.cardIdx = String(i); btn.disabled = !canAfford;
+btn.innerHTML = `<div class="card-top"><span class="tag">${locked ? 'ZABLOKOWANA' : card.type}</span><span class="cost">${card.cost}</span></div><div class="card-art">${SVG_ICONS[card.type] || SVG_ICONS.atak}<span class="preview-pill ${prev.boosted ? 'boosted' : ''}">${prev.label}</span></div><div class="card-title">${card.name}</div><div class="card-desc">${card.desc}</div>`;
+if (isMobileViewport()) {
+btn.onclick = (ev) => handleCardTouch(ev, i);
+} else {
 btn.onclick = () => playCard(i);
+}
 handEl.appendChild(btn);
 });
 }
 
 (function init() {
+syncDifficultyUi(); syncVolumeUiState();
 const saved = safeStorageGet(SAVE_KEY);
-if (saved) {
-try { game = normalizeGameState(JSON.parse(saved)); if (game && game.hp > 0) { drawHand(4); render(); return; } } catch {}
-}
-openClassModal(true, false);
+if (saved) { try { game = normalizeGameState(JSON.parse(saved)); } catch { game = null; } }
+if (!game) { game = normalizeGameState({ classId: 'szermierz', level: 1, gold: 14, deck: starterDeckFor('szermierz') }); drawHand(4); }
+else if (!game.hand.length) drawHand(4);
+render(); syncPersistentEnrageAura();
 })();
 </script>
 </body>
